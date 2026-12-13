@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meli-Melo Food Plus — Shop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:#fff;color:#222}
+header{background:#063d19;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10}
+.top{display:flex;align-items:center;gap:12px;max-width:1200px;margin:auto}
+.logo{font-size:24px;font-weight:900;letter-spacing:1px}
+.logo span{color:#ffc61a}
+.logoimg{height:52px;width:auto;border-radius:10px;background:#fff;padding:3px}
+.search{flex:1;display:flex;background:#fff;border-radius:24px;overflow:hidden}
+.search input{flex:1;border:0;padding:11px 16px;font-size:15px;outline:none}
+.search button{border:0;background:#ffc61a;padding:0 20px;font-weight:700;cursor:pointer}
+.iconbtn{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;position:relative}
+.badge{position:absolute;top:-7px;right:-9px;background:#d9232e;color:#fff;font-size:11px;border-radius:50%;padding:2px 6px}
+nav{background:#fff;border-bottom:1px solid #e5e5e5;overflow-x:auto;white-space:nowrap}
+nav .wrap{max-width:1200px;margin:auto;display:flex;gap:6px;padding:10px 12px}
+.cat{border:1px solid #ddd;background:#fff;border-radius:20px;padding:8px 16px;cursor:pointer;font-size:14px}
+.cat.active{background:#0a5c26;color:#fff;border-color:#0a5c26}
+.hero{background:linear-gradient(160deg,#0a5c26,#063d19);color:#fff;text-align:center;padding:26px 16px}
+.hero h1{font-size:28px;margin-bottom:4px;letter-spacing:1px}
+main{max-width:1400px;margin:auto;padding:14px 10px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.card{background:#fff;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.card .ph{position:relative;overflow:hidden;background:#f3f3f3}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;transition:transform .35s}
+.card:hover img{transform:scale(1.05)}
+.heart{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.9);border:0;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+.card .info{padding:8px 4px;display:flex;flex-direction:column;gap:3px;flex:1}
+.tag{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px}
+.name{font-size:13px;font-weight:400;line-height:1.35;color:#333;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.price{font-size:17px;font-weight:800;color:#d9232e}
+.add{margin-top:auto;background:#fff;color:#063d19;border:1.5px solid #063d19;border-radius:2px;padding:8px;cursor:pointer;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.add:hover{background:#063d19;color:#fff}
+.empty{grid-column:1/-1;text-align:center;color:#888;padding:50px 0}
+.drawer{position:fixed;top:0;right:-380px;width:360px;max-width:92vw;height:100%;background:#fff;z-index:30;box-shadow:-3px 0 18px rgba(0,0,0,.2);transition:right .3s;display:flex;flex-direction:column}
+.drawer.open{right:0}
+.drawer h2{padding:18px;border-bottom:1px solid #eee}
+.cartitems{flex:1;overflow-y:auto;padding:14px}
+.cartitem{display:flex;gap:10px;margin-bottom:14px;align-items:center}
+.cartitem img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.qty button{width:26px;height:26px;border:1px solid #ccc;background:#fff;border-radius:50%;cursor:pointer}
+.cartfoot{padding:16px;border-top:1px solid #eee}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:900;margin-bottom:12px}
+.checkout{width:100%;background:#25d366;color:#fff;border:0;border-radius:24px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none}
+.overlay.show{display:block}
+.admin{display:none;max-width:900px;margin:auto;padding:22px 14px 60px}
+.admin.show{display:block}
+.panel{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.panel h2{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input[type=text],input[type=number],select{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+#preview{width:140px;height:140px;object-fit:cover;border-radius:10px;margin-top:10px;display:none;background:#eee}
+.save{background:#ffc61a;border:0;border-radius:24px;padding:13px 30px;font-weight:900;font-size:15px;cursor:pointer;margin-top:16px}
+.hist{display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:11px 0}
+.hist img{width:58px;height:58px;object-fit:cover;border-radius:8px;background:#eee}
+.hist .grow{flex:1}
+.small{font-size:12px;color:#888}
+.edit{background:#0a5c26;color:#fff;border:0;border-radius:16px;padding:8px 15px;cursor:pointer}
+.del{background:#fff;color:#d9232e;border:1px solid #d9232e;border-radius:16px;padding:8px 15px;cursor:pointer}
+.back{background:none;border:0;font-size:15px;cursor:pointer;margin-bottom:14px;font-weight:700}
+footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-size:13px}
+@media(max-width:640px){
+ header{padding:10px 12px}
+ .top{flex-wrap:wrap;gap:8px}
+ .logoimg{height:36px}
+ .logo{font-size:15px;flex:1}
+ .searchwrap{order:3;flex-basis:100%}
+ .search input{padding:10px 14px;font-size:16px}
+ .iconbtn{font-size:20px;padding:4px}
+ nav .wrap{padding:8px 10px}
+ .cat{padding:7px 13px;font-size:13px}
+ .hero{padding:20px 14px}
+ .hero h1{font-size:20px}
+ .hero p{font-size:13px}
+ main{padding:10px 6px 50px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:6px}
+ .name{font-size:12px;min-height:32px}
+ .price{font-size:15px}
+ .add{padding:8px 4px;font-size:11px}
+ .drawer{width:100vw;max-width:100vw;right:-100vw}
+ .admin{padding:16px 10px 50px}
+ .panel{padding:16px 14px}
+ .hist{flex-wrap:wrap}
+ input[type=text],input[type=number],select{font-size:16px}
+}
+.pinbox{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none;align-items:center;justify-content:center}
+.pinbox.show{display:flex}
+.pincard{background:#fff;border-radius:16px;padding:28px;width:320px;max-width:92vw;text-align:center}
+.pincard h2{margin-bottom:8px}
+.pincard input{width:100%;padding:13px;font-size:22px;text-align:center;letter-spacing:8px;border:1px solid #ccc;border-radius:10px;margin:12px 0}
+.pinerr{color:#d9232e;font-size:13px;min-height:18px}
+.searchwrap{flex:1;position:relative}
+.suggest{position:absolute;top:110%;left:0;right:0;background:#fff;color:#222;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden;display:none;z-index:15}
+.suggest.show{display:block}
+.suggest div{padding:11px 16px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.suggest div:hover{background:#fff6dd}
+.suggest .sp{color:#d9232e;font-weight:800}
+</style>
+</head>
+<body>
+ 
+<div id="shopView">
+<header>
+  <div class="top">
+    <img class="logoimg" src="images/logo.jpg" onerror="this.onerror=null;this.src='logo.jpg'" alt="Meli-Melo Food Plus"><div class="logo">MELI-MELO <span>FOOD PLUS</span></div>
+    <div class="searchwrap"><div class="search"><input id="search" placeholder="Search products... e.g. Couronne" autocomplete="off"><button onclick="render()">Search</button></div><div class="suggest" id="suggest"></div></div>
+    <button class="iconbtn" onclick="openAdmin()" title="Owner">👤</button>
+    <button class="iconbtn" onclick="toggleCart(true)">🛒<span class="badge" id="cartBadge">0</span></button>
+  </div>
+</header>
+<nav><div class="wrap" id="cats"></div></nav>
+<section class="hero"><h1> Meli-Melo </h1><p>Groceries · Juice · Alcoholic Beverages · Vape</p></section>
+<main><div class="grid" id="grid"></div></main>
+<footer>Meli-Melo Food Plus · Alcohol sales 21+ only · Please drink responsibly</footer>
+</div>
+ 
+<div class="overlay" id="overlay" onclick="toggleCart(false)"></div>
+<aside class="drawer" id="drawer">
+  <h2>Your Cart 🛒</h2>
+  <div class="cartitems" id="cartItems"></div>
+  <div class="cartfoot">
+    <div class="total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+    <button class="checkout" onclick="checkout()">Order on WhatsApp</button>
+  </div>
+</aside>
+ 
+<div class="pinbox" id="pinBox">
+  <div class="pincard">
+    <h2>🔐 Owner PIN</h2>
+    <p class="small" id="pinMsg">Enter your PIN to manage products.</p>
+    <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••">
+    <div class="pinerr" id="pinErr"></div>
+    <button class="save" style="width:100%" onclick="checkPin()">Unlock</button>
+    <button class="back" style="margin-top:14px" onclick="closePin()">Cancel</button>
+  </div>
+</div>
+ 
+<div class="admin" id="adminView">
+  <button class="back" onclick="closeAdmin()">← Back to shop</button> <button class="back" onclick="changePin()">🔐 Change PIN</button>
+  <div class="panel">
+    <h2 id="formTitle">➕ Add a product</h2>
+    <label>Category</label>
+    <select id="fCat">
+      <option value="groceries">🛒 Groceries</option>
+      <option value="juice">🧃 Juice</option>
+      <option value="alcoholbeer">🍺 Alcoholic Beverages</option>
+      <option value="vape">💨 Vape</option>
+    </select>
+    <label>Product name</label>
+    <input type="text" id="fName" placeholder="Example: Couronne 2L">
+    <label>Price ($)</label>
+    <input type="number" id="fPrice" step="0.01" min="0" placeholder="Example: 4.99">
+    <label>Product image</label>
+    <input type="file" id="fImg" accept="image/*" onchange="previewImg(event)">
+    <img id="preview" alt="">
+    <br><button class="save" onclick="saveProduct()">💾 Save product</button>
+    <button class="del" id="cancelEdit" style="display:none" onclick="resetForm()">Cancel</button>
+  </div>
+  <div class="panel">
+    <h2>🗂️ Product history</h2>
+    <p class="small">Click Edit to change the name, price or image. Click Delete to remove.</p>
+    <div id="history"></div>
+  </div>
+</div>
+ 
+<script>
+const CATS=[["all","🛍️ All"],["groceries"," Groceries"],["juice"," Juice"],["alcoholbeer"," Alcoholic Beverages"],["vape"," Vape"]];
+const CATNAME={groceries:"Groceries",juice:"Juice",alcoholbeer:"Alcoholic Beverages",vape:"Vape"};
+const SEED=[
+ {id:1,name:"Couronne 2L",price:0,cat:"alcoholbeer",img:"couronne-2l.jpg"},
+ {id:2,name:"Couronne (Case)",price:0,cat:"alcoholbeer",img:"couronne-caisse.jpg"},
+ {id:3,name:"Guinness",price:0,cat:"alcoholbeer",img:"guinness.jpg"},
+ {id:4,name:"Mistic Juice",price:0,cat:"juice",img:"mistic.jpg"},
+ {id:5,name:"Riz Madame Gougousse",price:0,cat:"groceries",img:"riz-madame-gougousse.jpg"},
+ {id:6,name:"Ti Malice",price:0,cat:"groceries",img:"ti-malice.jpg"}
+];
+let products=JSON.parse(localStorage.getItem("mm_products")||"null")||SEED;
+products.forEach(p=>{if(p.cat==="beer"||p.cat==="alcohol")p.cat="alcoholbeer";});
+let cart=JSON.parse(localStorage.getItem("mm_cart")||"[]");
+let activeCat="all",editId=null,imgData="";
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Number(n||0).toFixed(2);
+function persist(){localStorage.setItem("mm_products",JSON.stringify(products));localStorage.setItem("mm_cart",JSON.stringify(cart));}
+function renderCats(){$("cats").innerHTML=CATS.map(c=>`<button class="cat ${activeCat===c[0]?"active":""}" onclick="setCat('${c[0]}')">${c[1]}</button>`).join("");}
+function setCat(c){activeCat=c;render();}
+function render(){
+ renderCats();
+ const q=norm($("search").value);
+ const list=products.filter(p=>(q?true:(activeCat==="all"||p.cat===activeCat))&&norm(p.name).includes(q));
+ $("grid").innerHTML=list.length?list.map(p=>`
+  <div class="card"><div class="ph"><img src="${p.img}" onerror="this.onerror=null;this.src='images/'+this.getAttribute('data-f')" data-f="${p.img}" alt="${p.name}">
+   <button class="heart" onclick="this.textContent=this.textContent==='❤️'?'🤍':'❤️'">🤍</button></div>
+   <div class="info"><div class="name">${p.name}</div>
+   <div class="price">${p.price>0?money(p.price):"Price in store"}</div>
+   <button class="add" onclick="addCart(${p.id})">🛒 Add to Cart</button></div></div>`).join("")
+  :'<div class="empty">No product found. Try another name.</div>';
+ renderCart();
+}
+function addCart(id){const it=cart.find(i=>i.id===id);it?it.qty++:cart.push({id,qty:1});persist();renderCart();toggleCart(true);}
+function changeQty(id,d){const it=cart.find(i=>i.id===id);if(!it)return;it.qty+=d;if(it.qty<1)cart=cart.filter(i=>i.id!==id);persist();renderCart();}
+function renderCart(){
+ $("cartBadge").textContent=cart.reduce((s,i)=>s+i.qty,0);
+ let total=0;
+ $("cartItems").innerHTML=cart.length?cart.map(i=>{const p=products.find(x=>x.id===i.id);if(!p)return"";total+=p.price*i.qty;return`
+  <div class="cartitem"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><br>${money(p.price)}</div>
+  <div class="qty"><button onclick="changeQty(${p.id},-1)">−</button> ${i.qty} <button onclick="changeQty(${p.id},1)">+</button></div></div>`;}).join("")
+  :'<p style="color:#888;text-align:center;padding:30px 0">Your cart is empty.</p>';
+ $("cartTotal").textContent=money(total);
+}
+function toggleCart(open){$("drawer").classList.toggle("open",open);$("overlay").classList.toggle("show",open);}
+function checkout(){
+ if(!cart.length){alert("Your cart is empty.");return;}
+ const lines=cart.map(i=>{const p=products.find(x=>x.id===i.id);return `${i.qty} x ${p.name} — ${money(p.price*i.qty)}`;});
+ const total=cart.reduce((s,i)=>{const p=products.find(x=>x.id===i.id);return s+p.price*i.qty;},0);
+ const msg=encodeURIComponent("Hello Meli-Melo Food Plus! I want to order:\n"+lines.join("\n")+"\nTotal: "+money(total));
+ window.open("https://wa.me/?text="+msg,"_blank");
+}
+/* OWNER */
+function hashPin(p){let h=0;for(let i=0;i<p.length;i++){h=(h*31+p.charCodeAt(i))>>>0;}return "mm"+h;}
+function openAdmin(){
+ const saved=localStorage.getItem("mm_pin");
+ $("pinMsg").textContent=saved?"Enter your PIN to manage products.":"First time: create your owner PIN (4 to 8 digits).";
+ $("pinErr").textContent="";$("pinInput").value="";
+ $("pinBox").classList.add("show");setTimeout(()=>$("pinInput").focus(),100);
+}
+function closePin(){$("pinBox").classList.remove("show");}
+function checkPin(){
+ const pin=$("pinInput").value.trim();
+ if(pin.length<4){$("pinErr").textContent="PIN must be at least 4 digits.";return;}
+ const saved=localStorage.getItem("mm_pin");
+ if(!saved){localStorage.setItem("mm_pin",hashPin(pin));alert("✅ PIN created. Keep it secret!");}
+ else if(hashPin(pin)!==saved){$("pinErr").textContent="❌ Wrong PIN. Try again.";$("pinInput").value="";return;}
+ closePin();
+ $("shopView").style.display="none";$("adminView").classList.add("show");renderHistory();window.scrollTo(0,0);
+}
+function changePin(){
+ const old=prompt("Enter your current PIN:");
+ if(!old||hashPin(old)!==localStorage.getItem("mm_pin")){alert("❌ Wrong PIN.");return;}
+ const np=prompt("Enter your new PIN (4 to 8 digits):");
+ if(!np||np.length<4){alert("PIN must be at least 4 digits.");return;}
+ localStorage.setItem("mm_pin",hashPin(np));alert("✅ PIN changed.");
+}
+$("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")checkPin();});
+function closeAdmin(){$("adminView").classList.remove("show");$("shopView").style.display="block";render();}
+function previewImg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{imgData=r.result;$("preview").src=imgData;$("preview").style.display="block";};r.readAsDataURL(f);}
+function saveProduct(){
+ const name=$("fName").value.trim(),price=parseFloat($("fPrice").value)||0,cat=$("fCat").value;
+ if(!name){alert("Write the product name.");return;}
+ if(editId){const p=products.find(x=>x.id===editId);p.name=name;p.price=price;p.cat=cat;if(imgData)p.img=imgData;}
+ else products.unshift({id:Date.now(),name,price,cat,img:imgData||"logo.jpg"});
+ persist();resetForm();renderHistory();alert("✅ Product saved!");
+}
+function editProduct(id){const p=products.find(x=>x.id===id);editId=id;imgData="";
+ $("fCat").value=p.cat;$("fName").value=p.name;$("fPrice").value=p.price||"";
+ $("preview").src=p.img;$("preview").style.display="block";
+ $("formTitle").textContent="✏️ Edit product";$("cancelEdit").style.display="inline-block";window.scrollTo(0,0);}
+function deleteProduct(id){if(!confirm("Delete this product?"))return;products=products.filter(p=>p.id!==id);cart=cart.filter(i=>i.id!==id);persist();renderHistory();}
+function resetForm(){editId=null;imgData="";$("fName").value="";$("fPrice").value="";$("fImg").value="";$("preview").style.display="none";$("formTitle").textContent="➕ Add a product";$("cancelEdit").style.display="none";}
+function renderHistory(){
+ $("history").innerHTML=products.length?products.map(p=>`
+  <div class="hist"><img src="${p.img}"><div class="grow"><b>${p.name}</b><br>
+  <span class="small">${CATNAME[p.cat]} · ${p.price>0?money(p.price):"no price yet"}</span></div>
+  <button class="edit" onclick="editProduct(${p.id})">✏️ Edit</button>
+  <button class="del" onclick="deleteProduct(${p.id})">🗑️ Delete</button></div>`).join("")
+  :'<p class="small">No products yet.</p>';
+}
+function norm(t){return (t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
+function showSuggest(){
+ const q=norm($("search").value),box=$("suggest");
+ if(!q){box.classList.remove("show");return;}
+ const hits=products.filter(p=>norm(p.name).includes(q)).slice(0,6);
+ box.innerHTML=hits.length?hits.map(p=>`<div onclick="pickSuggest('${p.name.replace(/'/g,"\\'")}')"><span>${p.name}</span><span class="sp">${p.price>0?money(p.price):""}</span></div>`).join("")
+  :'<div><span>No product found</span></div>';
+ box.classList.add("show");
+}
+function pickSuggest(name){$("search").value=name;$("suggest").classList.remove("show");render();window.scrollTo(0,0);}
+$("search").addEventListener("input",()=>{render();showSuggest();});
+$("search").addEventListener("keydown",e=>{if(e.key==="Enter"){$("suggest").classList.remove("show");render();}});
+document.addEventListener("click",e=>{if(!e.target.closest(".searchwrap"))$("suggest").classList.remove("show");});
+render();
+</script>
+</body>
+</html>
