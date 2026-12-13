@@ -120,7 +120,7 @@ footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-si
   <div class="top">
     <img class="logoimg" src="images/logo.jpg" onerror="this.onerror=null;this.src='logo.jpg'" alt="Meli-Melo Food Plus"><div class="logo">MELI-MELO <span>FOOD PLUS</span></div>
     <div class="searchwrap"><div class="search"><input id="search" placeholder="Search products... e.g. Couronne" autocomplete="off"><button onclick="render()">Search</button></div><div class="suggest" id="suggest"></div></div>
-    <button class="iconbtn" onclick="openAdmin()" title="Owner">👤</button>
+    <button class="iconbtn" onclick="openTrack()" title="Track order">📦</button><button class="iconbtn" onclick="openAdmin()" title="Owner">👤</button>
     <button class="iconbtn" onclick="toggleCart(true)">🛒<span class="badge" id="cartBadge">0</span></button>
   </div>
 </header>
@@ -137,7 +137,11 @@ footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-si
   <div class="cartitems" id="cartItems"></div>
   <div class="cartfoot">
     <div class="total"><span>Total</span><span id="cartTotal">$0.00</span></div>
-    <button class="checkout" onclick="checkout()">Order on WhatsApp</button>
+    <input type="text" id="custName" placeholder="Your name" style="margin-bottom:8px">
+    <input type="text" id="custPhone" placeholder="Your phone number" style="margin-bottom:10px">
+    <button class="checkout" style="background:#063d19" onclick="placeOrder()">🛒 Place Order — Pay at Pickup</button>
+    <button class="checkout" style="margin-top:8px" onclick="checkoutVape()">💨 Vape only: Order on WhatsApp</button>
+    <p class="small" style="text-align:center;margin-top:8px">Card payment online coming soon. Alcohol: bring ID (21+) at pickup.</p>
   </div>
 </aside>
  
@@ -152,6 +156,14 @@ footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-si
   </div>
 </div>
  
+<div class="pinbox" id="trackBox"><div class="pincard" style="max-width:440px;text-align:left">
+<h2>📦 Track your order</h2>
+<label>Order number</label><input type="text" id="trackNum" placeholder="Example: MM-1042">
+<label>Your phone number</label><input type="text" id="trackPhone" placeholder="The phone you ordered with">
+<button class="save" style="width:100%" onclick="trackOrder()">Track</button>
+<div id="trackResult" style="margin-top:14px;line-height:1.7"></div>
+<button class="back" style="margin-top:14px" onclick="document.getElementById('trackBox').classList.remove('show')">Close</button>
+</div></div>
 <div class="admin" id="adminView">
   <button class="back" onclick="closeAdmin()">← Back to shop</button>
   <div class="panel">
@@ -173,7 +185,8 @@ footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-si
     <br><button class="save" onclick="saveProduct()">💾 Save product</button>
     <button class="del" id="cancelEdit" style="display:none" onclick="resetForm()">Cancel</button>
   </div>
-  <div class="panel">
+  <div class="panel"><h2>📦 Orders received</h2><div id="ordersList"><p class="small">No orders yet.</p></div></div>
+  <div class="panel owneronly">
     <h2>📍 Store contacts &amp; address</h2>
     <label>Address</label>
     <input type="text" id="cAddress" placeholder="Example: 123 Main St, Miami, FL">
@@ -257,7 +270,7 @@ function renderCart(){
  let total=0;
  $("cartItems").innerHTML=cart.length?cart.map(i=>{const p=products.find(x=>x.id===i.id);if(!p)return"";total+=p.price*i.qty;return`
   <div class="cartitem"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><br>${money(p.price)}</div>
-  <div class="qty"><button onclick="changeQty(${p.id},-1)">−</button> ${i.qty} <button onclick="changeQty(${p.id},1)">+</button></div></div>`;}).join("")
+  <div class="qty"><button onclick="changeQty(\'${p.id}\',-1)">−</button> ${i.qty} <button onclick="changeQty(\'${p.id}\',1)">+</button></div></div>`;}).join("")
   :'<p style="color:#888;text-align:center;padding:30px 0">Your cart is empty.</p>';
  $("cartTotal").textContent=money(total);
 }
@@ -270,8 +283,69 @@ function checkout(){
  const num=(contacts.phone||"").replace(/[^0-9]/g,"");
  window.open("https://wa.me/"+num+"?text="+msg,"_blank");
 }
+ 
+/* ORDERS */
+let orders=[];
+let ordersReady=false;
+if(db)db.collection("orders").orderBy("createdAt","desc").onSnapshot(snap=>{
+ const fresh=snap.docs.map(d=>({id:d.id,...d.data()}));
+ if(ordersReady&&fresh.length>orders.length){const o=fresh[0];newOrderAlert(o);}
+ orders=fresh;ordersReady=true;renderOrders();
+});
+function newOrderAlert(o){
+ try{const ctx=new (window.AudioContext||window.webkitAudioContext)();[0,250,500].forEach(t=>{const osc=ctx.createOscillator(),g=ctx.createGain();osc.connect(g);g.connect(ctx.destination);osc.frequency.value=880;g.gain.value=.18;osc.start(ctx.currentTime+t/1000);osc.stop(ctx.currentTime+t/1000+.22);});}catch(e){}
+ if("Notification" in window&&Notification.permission==="granted")new Notification("🛒 New order "+o.num,{body:o.name+" · "+money(o.total)});
+ const b=document.createElement("div");b.textContent="🛒 NEW ORDER "+o.num+" — "+o.name+" · "+money(o.total);
+ b.style.cssText="position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#d9232e;color:#fff;font-weight:900;padding:16px 26px;border-radius:16px;z-index:99;box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:17px;text-align:center";
+ document.body.appendChild(b);setTimeout(()=>b.remove(),12000);
+}
+function cartItems(){return cart.map(i=>{const p=products.find(x=>x.id===i.id);return p?{name:p.name,cat:p.cat,price:p.price,qty:i.qty}:null;}).filter(Boolean);}
+function placeOrder(){
+ const items=cartItems().filter(i=>i.cat!=="vape");
+ if(!items.length){alert("Add a product first (vape is ordered on WhatsApp).");return;}
+ const name=$("custName").value.trim(),phone=$("custPhone").value.trim();
+ if(!name||!phone){alert("Please write your name and phone number.");return;}
+ const total=items.reduce((s,i)=>s+i.price*i.qty,0);
+ const num="MM-"+Math.floor(1000+Math.random()*9000);
+ const order={num,name,phone,items,total,status:"Received",paid:false,createdAt:Date.now()};
+ const done=()=>{cart=cart.filter(i=>{const p=products.find(x=>x.id===i.id);return p&&p.cat==="vape";});persist();renderCart();toggleCart(false);
+  alert("✅ Order "+num+" received!\nTotal: "+money(total)+" — pay at pickup.\nTrack it anytime with the 📦 button.");};
+ if(db)db.collection("orders").add(order).then(done).catch(e=>alert("❌ "+e.message));
+ else{orders.unshift(order);renderOrders();done();}
+}
+function checkoutVape(){
+ const items=cartItems().filter(i=>i.cat==="vape");
+ if(!items.length){alert("No vape product in your cart.");return;}
+ const lines=items.map(i=>i.qty+" x "+i.name+" — "+money(i.price*i.qty));
+ const total=items.reduce((s,i)=>s+i.price*i.qty,0);
+ const msg=encodeURIComponent("Hello Meli-Melo Food Plus! I want to order (vape):\n"+lines.join("\n")+"\nTotal: "+money(total));
+ const num=(contacts.phone||"").replace(/[^0-9]/g,"");
+ window.open("https://wa.me/"+num+"?text="+msg,"_blank");
+}
+function openTrack(){$("trackBox").classList.add("show");}
+function trackOrder(){
+ const num=$("trackNum").value.trim().toUpperCase(),phone=$("trackPhone").value.replace(/[^0-9]/g,"");
+ const show=o=>{if(!o){$("trackResult").innerHTML="❌ Order not found. Check the number and phone.";return;}
+  const steps=["Received","Preparing","Ready for pickup","Completed"];const idx=steps.indexOf(o.status);
+  $("trackResult").innerHTML="<b>Order "+o.num+"</b> · "+money(o.total)+"<br>"+steps.map((st,i)=>(i<=idx?"✅ ":"⬜ ")+st).join("<br>")+"<br><span class='small'>"+o.items.map(i=>i.qty+" x "+i.name).join(", ")+"</span>";};
+ if(db)db.collection("orders").where("num","==",num).get().then(snap=>{
+   const o=snap.docs.map(d=>d.data()).find(o=>o.phone.replace(/[^0-9]/g,"")===phone);show(o);
+ }).catch(e=>$("trackResult").innerHTML="❌ "+e.message);
+ else show(orders.find(o=>o.num===num&&o.phone.replace(/[^0-9]/g,"")===phone));
+}
+function renderOrders(){
+ const el=$("ordersList");if(!el)return;
+ el.innerHTML=orders.length?orders.map(o=>`<div class="hist"><div class="grow"><b>${o.num}</b> · ${o.name} · ${o.phone}<br>
+ <span class="small">${o.items.map(i=>i.qty+" x "+i.name).join(", ")}<br>Total: ${money(o.total)} · ${o.paid?"💳 Paid":"Pay at pickup"}</span></div>
+ <select onchange="setOrderStatus('${o.id}',this.value)" style="width:auto">
+ ${["Received","Preparing","Ready for pickup","Completed"].map(st=>`<option ${st===o.status?"selected":""}>${st}</option>`).join("")}
+ </select></div>`).join(""):'<p class="small">No orders yet.</p>';
+}
+function setOrderStatus(id,status){if(db)db.collection("orders").doc(id).update({status});}
 /* OWNER */
 const OWNER_PIN="4040";
+const SELLER_PIN="1234";
+let ROLE="owner";
 function openAdmin(){
  $("pinMsg").textContent="Enter your PIN to manage products.";
  $("pinErr").textContent="";$("pinInput").value="";
@@ -280,9 +354,13 @@ function openAdmin(){
 function closePin(){$("pinBox").classList.remove("show");}
 function checkPin(){
  const pin=$("pinInput").value.trim();
- if(pin!==OWNER_PIN){$("pinErr").textContent="❌ Wrong PIN. Try again.";$("pinInput").value="";return;}
+ if(pin===OWNER_PIN)ROLE="owner";
+ else if(pin===SELLER_PIN)ROLE="seller";
+ else{$("pinErr").textContent="❌ Wrong PIN. Try again.";$("pinInput").value="";return;}
  closePin();
- $("shopView").style.display="none";$("adminView").classList.add("show");renderHistory();window.scrollTo(0,0);
+ $("shopView").style.display="none";$("adminView").classList.add("show");
+ document.querySelectorAll(".owneronly").forEach(e=>e.style.display=ROLE==="owner"?"block":"none");
+ renderHistory();renderOrders();window.scrollTo(0,0);if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();
 }
 $("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")checkPin();});
 function closeAdmin(){$("adminView").classList.remove("show");$("shopView").style.display="block";render();}
