@@ -115,7 +115,7 @@ footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-si
   </div>
 </header>
 <nav><div class="wrap" id="cats"></div></nav>
-<section class="hero"><h1>Meli-Melo</h1><p>Groceries · Juice · Alcoholic Beverages · Vape</p></section>
+<section class="hero"><h1>Meli-Melo</h1><p>Groceries · Juice · Alcoholic Beverages · Vape — order easily, pick up fast.</p></section>
 <main><div class="grid" id="grid"></div></main>
 <footer>Meli-Melo Food Plus · Alcohol sales 21+ only · Please drink responsibly</footer>
 </div>
@@ -142,7 +142,7 @@ footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-si
 </div>
  
 <div class="admin" id="adminView">
-  <button class="back" onclick="closeAdmin()">← Back to shop</button> <button class="back" onclick="changePin()">🔐 Change PIN</button>
+  <button class="back" onclick="closeAdmin()">← Back to shop</button>
   <div class="panel">
     <h2 id="formTitle">➕ Add a product</h2>
     <label>Category</label>
@@ -165,21 +165,33 @@ footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-si
   <div class="panel">
     <h2>🗂️ Product history</h2>
     <p class="small">Click Edit to change the name, price or image. Click Delete to remove.</p>
+    <p style="margin:12px 0"><button class="edit" onclick="backupProducts()">⬇️ Backup products</button>
+    <button class="edit" onclick="document.getElementById('restoreFile').click()">⬆️ Restore backup</button>
+    <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreProducts(event)"></p>
     <div id="history"></div>
   </div>
 </div>
  
 <script>
-const CATS=[["all","🛍️ All"],["groceries"," Groceries"],["juice"," Juice"],["alcoholbeer"," Alcoholic Beverages"],["vape"," Vape"]];
+const CATS=[["all","🛍️ All"],["groceries","Groceries"],["juice","Juice"],["alcoholbeer","Alcoholic Beverages"],["vape","Vape"]];
 const CATNAME={groceries:"Groceries",juice:"Juice",alcoholbeer:"Alcoholic Beverages",vape:"Vape"};
 const SEED=[];
-let products=JSON.parse(localStorage.getItem("mm_products_v2")||"null")||SEED;
+let products=JSON.parse(localStorage.getItem("mm_products_v2")||"null");
+if(!products||!products.length){
+ const auto=JSON.parse(localStorage.getItem("mm_products_auto_backup")||"null");
+ products=(auto&&auto.length)?auto:SEED;
+ if(products.length)localStorage.setItem("mm_products_v2",JSON.stringify(products));
+}
 products.forEach(p=>{if(p.cat==="beer"||p.cat==="alcohol")p.cat="alcoholbeer";});
 let cart=JSON.parse(localStorage.getItem("mm_cart")||"[]");
 let activeCat="all",editId=null,imgData="";
 const $=id=>document.getElementById(id);
 const money=n=>"$"+Number(n||0).toFixed(2);
-function persist(){localStorage.setItem("mm_products_v2",JSON.stringify(products));localStorage.setItem("mm_cart",JSON.stringify(cart));}
+function persist(){
+ localStorage.setItem("mm_products_v2",JSON.stringify(products));
+ localStorage.setItem("mm_products_auto_backup",JSON.stringify(products));
+ localStorage.setItem("mm_cart",JSON.stringify(cart));
+}
 function renderCats(){$("cats").innerHTML=CATS.map(c=>`<button class="cat ${activeCat===c[0]?"active":""}" onclick="setCat('${c[0]}')">${c[1]}</button>`).join("");}
 function setCat(c){activeCat=c;render();}
 function render(){
@@ -215,29 +227,18 @@ function checkout(){
  window.open("https://wa.me/?text="+msg,"_blank");
 }
 /* OWNER */
-function hashPin(p){let h=0;for(let i=0;i<p.length;i++){h=(h*31+p.charCodeAt(i))>>>0;}return "mm"+h;}
+const OWNER_PIN="4040";
 function openAdmin(){
- const saved=localStorage.getItem("mm_pin");
- $("pinMsg").textContent=saved?"Enter your PIN to manage products.":"First time: create your owner PIN (4 to 8 digits).";
+ $("pinMsg").textContent="Enter your PIN to manage products.";
  $("pinErr").textContent="";$("pinInput").value="";
  $("pinBox").classList.add("show");setTimeout(()=>$("pinInput").focus(),100);
 }
 function closePin(){$("pinBox").classList.remove("show");}
 function checkPin(){
  const pin=$("pinInput").value.trim();
- if(pin.length<4){$("pinErr").textContent="PIN must be at least 4 digits.";return;}
- const saved=localStorage.getItem("mm_pin");
- if(!saved){localStorage.setItem("mm_pin",hashPin(pin));alert("✅ PIN created. Keep it secret!");}
- else if(hashPin(pin)!==saved){$("pinErr").textContent="❌ Wrong PIN. Try again.";$("pinInput").value="";return;}
+ if(pin!==OWNER_PIN){$("pinErr").textContent="❌ Wrong PIN. Try again.";$("pinInput").value="";return;}
  closePin();
  $("shopView").style.display="none";$("adminView").classList.add("show");renderHistory();window.scrollTo(0,0);
-}
-function changePin(){
- const old=prompt("Enter your current PIN:");
- if(!old||hashPin(old)!==localStorage.getItem("mm_pin")){alert("❌ Wrong PIN.");return;}
- const np=prompt("Enter your new PIN (4 to 8 digits):");
- if(!np||np.length<4){alert("PIN must be at least 4 digits.");return;}
- localStorage.setItem("mm_pin",hashPin(np));alert("✅ PIN changed.");
 }
 $("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")checkPin();});
 function closeAdmin(){$("adminView").classList.remove("show");$("shopView").style.display="block";render();}
@@ -255,6 +256,19 @@ function editProduct(id){const p=products.find(x=>x.id===id);editId=id;imgData="
  $("formTitle").textContent="✏️ Edit product";$("cancelEdit").style.display="inline-block";window.scrollTo(0,0);}
 function deleteProduct(id){if(!confirm("Delete this product?"))return;products=products.filter(p=>p.id!==id);cart=cart.filter(i=>i.id!==id);persist();renderHistory();}
 function resetForm(){editId=null;imgData="";$("fName").value="";$("fPrice").value="";$("fImg").value="";$("preview").style.display="none";$("formTitle").textContent="➕ Add a product";$("cancelEdit").style.display="none";}
+function backupProducts(){
+ const blob=new Blob([JSON.stringify(products,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="meli-melo-products-backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function restoreProducts(e){
+ const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const data=JSON.parse(r.result);
+  if(!Array.isArray(data))throw 0;
+  products=data;persist();renderHistory();alert("✅ Products restored: "+products.length);
+ }catch(_){alert("❌ This file is not a valid backup.");}};
+ r.readAsText(f);e.target.value="";
+}
 function renderHistory(){
  $("history").innerHTML=products.length?products.map(p=>`
   <div class="hist"><img src="${p.img}"><div class="grow"><b>${p.name}</b><br>
