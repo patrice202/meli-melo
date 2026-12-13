@@ -117,7 +117,7 @@ footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-si
 <nav><div class="wrap" id="cats"></div></nav>
 <section class="hero"><h1>Meli-Melo</h1><p>Groceries · Juice · Alcoholic Beverages · Vape — order easily, pick up fast.</p></section>
 <main><div class="grid" id="grid"></div></main>
-<footer>Meli-Melo Food Plus · Alcohol sales 21+ only · Please drink responsibly</footer>
+<footer><div id="contactInfo" style="margin-bottom:8px;line-height:1.7"></div>Meli-Melo Food Plus · Alcohol sales 21+ only · Please drink responsibly</footer>
 </div>
  
 <div class="overlay" id="overlay" onclick="toggleCart(false)"></div>
@@ -161,6 +161,18 @@ footer{background:#063d19;color:#ccc;text-align:center;padding:26px 14px;font-si
     <img id="preview" alt="">
     <br><button class="save" onclick="saveProduct()">💾 Save product</button>
     <button class="del" id="cancelEdit" style="display:none" onclick="resetForm()">Cancel</button>
+  </div>
+  <div class="panel">
+    <h2>📍 Store contacts &amp; address</h2>
+    <label>Address</label>
+    <input type="text" id="cAddress" placeholder="Example: 123 Main St, Miami, FL">
+    <label>Phone / WhatsApp</label>
+    <input type="text" id="cPhone" placeholder="Example: +1 305 555 0123">
+    <label>Opening hours</label>
+    <input type="text" id="cHours" placeholder="Example: Mon-Sat 8AM-10PM, Sun 9AM-8PM">
+    <label>Email (optional)</label>
+    <input type="text" id="cEmail" placeholder="Example: melimelo@gmail.com">
+    <br><button class="save" onclick="saveContacts()">💾 Save contacts</button>
   </div>
   <div class="panel">
     <h2>🗂️ Product history</h2>
@@ -224,7 +236,8 @@ function checkout(){
  const lines=cart.map(i=>{const p=products.find(x=>x.id===i.id);return `${i.qty} x ${p.name} — ${money(p.price*i.qty)}`;});
  const total=cart.reduce((s,i)=>{const p=products.find(x=>x.id===i.id);return s+p.price*i.qty;},0);
  const msg=encodeURIComponent("Hello Meli-Melo Food Plus! I want to order:\n"+lines.join("\n")+"\nTotal: "+money(total));
- window.open("https://wa.me/?text="+msg,"_blank");
+ const num=(contacts.phone||"").replace(/[^0-9]/g,"");
+ window.open("https://wa.me/"+num+"?text="+msg,"_blank");
 }
 /* OWNER */
 const OWNER_PIN="4040";
@@ -242,7 +255,24 @@ function checkPin(){
 }
 $("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")checkPin();});
 function closeAdmin(){$("adminView").classList.remove("show");$("shopView").style.display="block";render();}
-function previewImg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{imgData=r.result;$("preview").src=imgData;$("preview").style.display="block";};r.readAsDataURL(f);}
+function previewImg(e){
+ const f=e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{
+  const W=900,H=1200,canvas=document.createElement("canvas");
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+  const scale=Math.max(W/img.width,H/img.height);
+  const w=img.width*scale,h=img.height*scale;
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+  imgData=canvas.toDataURL("image/jpeg",0.9);
+  $("preview").src=imgData;$("preview").style.display="block";
+  URL.revokeObjectURL(url);
+ };
+ img.src=url;
+}
 function saveProduct(){
  const name=$("fName").value.trim(),price=parseFloat($("fPrice").value)||0,cat=$("fCat").value;
  if(!name){alert("Write the product name.");return;}
@@ -269,6 +299,23 @@ function restoreProducts(e){
  }catch(_){alert("❌ This file is not a valid backup.");}};
  r.readAsText(f);e.target.value="";
 }
+let contacts=JSON.parse(localStorage.getItem("mm_contacts")||"{}");
+function renderContacts(){
+ const parts=[];
+ if(contacts.address)parts.push("📍 "+contacts.address);
+ if(contacts.phone)parts.push("📞 "+contacts.phone);
+ if(contacts.hours)parts.push("🕒 "+contacts.hours);
+ if(contacts.email)parts.push("✉️ "+contacts.email);
+ $("contactInfo").innerHTML=parts.join("<br>");
+ $("cAddress").value=contacts.address||"";$("cPhone").value=contacts.phone||"";
+ $("cHours").value=contacts.hours||"";$("cEmail").value=contacts.email||"";
+}
+function saveContacts(){
+ contacts={address:$("cAddress").value.trim(),phone:$("cPhone").value.trim(),
+           hours:$("cHours").value.trim(),email:$("cEmail").value.trim()};
+ localStorage.setItem("mm_contacts",JSON.stringify(contacts));
+ renderContacts();alert("✅ Contacts saved!");
+}
 function renderHistory(){
  $("history").innerHTML=products.length?products.map(p=>`
   <div class="hist"><img src="${p.img}"><div class="grow"><b>${p.name}</b><br>
@@ -290,7 +337,7 @@ function pickSuggest(name){$("search").value=name;$("suggest").classList.remove(
 $("search").addEventListener("input",()=>{render();showSuggest();});
 $("search").addEventListener("keydown",e=>{if(e.key==="Enter"){$("suggest").classList.remove("show");render();}});
 document.addEventListener("click",e=>{if(!e.target.closest(".searchwrap"))$("suggest").classList.remove("show");});
-render();
+renderContacts();render();
 </script>
 </body>
 </html>
