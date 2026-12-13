@@ -280,7 +280,7 @@ function previewImg(e){
  const f=e.target.files[0];if(!f)return;
  const url=URL.createObjectURL(f),img=new Image();
  img.onload=()=>{
-  const W=900,H=1200,canvas=document.createElement("canvas");
+  const W=640,H=853,canvas=document.createElement("canvas");
   canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext("2d");
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
@@ -288,7 +288,7 @@ function previewImg(e){
   const w=img.width*scale,h=img.height*scale;
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
-  imgData=canvas.toDataURL("image/jpeg",0.9);
+  imgData=canvas.toDataURL("image/jpeg",0.75);
   $("preview").src=imgData;$("preview").style.display="block";
   URL.revokeObjectURL(url);
  };
@@ -298,9 +298,11 @@ function saveProduct(){
  const name=$("fName").value.trim(),price=parseFloat($("fPrice").value)||0,cat=$("fCat").value;
  if(!name){alert("Write the product name.");return;}
  if(db){
+  const done=()=>{resetForm();alert("✅ Product saved and online!");};
+  const fail=e=>alert("❌ Error: "+e.message);
   if(editId){const data={name,price,cat};if(imgData)data.img=imgData;
-   db.collection("products").doc(String(editId)).update(data);}
-  else db.collection("products").add({name,price,cat,img:imgData||"images/logo.jpg",createdAt:Date.now()});
+   db.collection("products").doc(String(editId)).update(data).then(done).catch(fail);return;}
+  db.collection("products").add({name,price,cat,img:imgData||"images/logo.jpg",createdAt:Date.now()}).then(done).catch(fail);return;
  }else{
   if(editId){const p=products.find(x=>x.id===editId);p.name=name;p.price=price;p.cat=cat;if(imgData)p.img=imgData;}
   else products.unshift({id:Date.now(),name,price,cat,img:imgData||"images/logo.jpg"});
