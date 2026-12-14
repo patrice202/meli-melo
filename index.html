@@ -243,10 +243,12 @@ const CATNAME={groceries:"Groceries",juice:"Juice",alcoholbeer:"Alcoholic Bevera
 const SEED=[];
 let products=[];
 if(db){
- db.collection("products").orderBy("createdAt","desc").onSnapshot(snap=>{
+ db.collection("products").onSnapshot(snap=>{
   products=snap.docs.map(d=>({id:d.id,...d.data()}));
+  products.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  products.forEach(p=>{if(p.cat==="beer"||p.cat==="alcohol")p.cat="alcoholbeer";});
   render();renderHistory();
- });
+ },err=>{const h=document.getElementById("history");if(h)h.innerHTML='<p class="small">⚠️ Could not load products: '+err.message+'</p>';});
 }else{
  products=JSON.parse(localStorage.getItem("mm_products_v2")||"null")||[];
 }
