@@ -532,6 +532,31 @@ main{max-width:1320px;margin:0 auto;padding:10px 20px 64px}
  .card .name{font-size:10.5px}
  .card .add{font-size:9.5px}
 }
+ 
+/* ===== v49 — image complète, fond coordonné automatiquement, aucun gâchis ===== */
+.card .ph{
+ position:relative;isolation:isolate;aspect-ratio:1/.9;padding:10px;
+ background:#f4f4ef;
+}
+.card .ph:before{
+ content:"";position:absolute;inset:-18px;z-index:0;
+ background-image:var(--product-img);background-size:cover;background-position:center;
+ filter:blur(18px) saturate(1.15);opacity:.34;transform:scale(1.12);
+}
+.card .ph:after{
+ content:"";position:absolute;inset:0;z-index:0;
+ background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.08));
+}
+.card .ph img{
+ position:relative;z-index:1;width:100%;height:100%;object-fit:contain;object-position:center;
+ filter:drop-shadow(0 8px 14px rgba(0,0,0,.16));
+}
+@media(max-width:760px){.card .ph{padding:6px}.card .ph:before{filter:blur(12px) saturate(1.12)}}
+ 
+/* ===== v50 — système intelligent : image recentrée, réduite à la carte, fond uniforme ===== */
+.card .ph{aspect-ratio:1/.9;padding:0;background:#fbfbf8}
+.card .ph:before,.card .ph:after{display:none!important}
+.card .ph img{width:100%;height:100%;object-fit:contain;object-position:center;filter:none}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -902,6 +927,85 @@ renderContacts();render();
   }
   updatePhoneClock();
   setInterval(updatePhoneClock,1000);
+})();
+</script>
+ 
+<script>
+(function(){
+  function arrangeProductImages(){
+    document.querySelectorAll('.card .ph img').forEach(function(img){
+      var box=img.closest('.ph');
+      if(!box)return;
+      var src=img.currentSrc||img.src;
+      if(src)box.style.setProperty('--product-img','url("'+src.replace(/"/g,'%22')+'")');
+    });
+  }
+  arrangeProductImages();
+  new MutationObserver(arrangeProductImages).observe(document.getElementById('grid'),{childList:true,subtree:true});
+})();
+</script>
+ 
+<script>
+(function(){
+  function processImage(img){
+    if(img.dataset.arranged==='1'||img.dataset.arranging==='1')return;
+    var src=img.currentSrc||img.src;
+    if(!src)return;
+    img.dataset.arranging='1';
+    var im=new Image();
+    im.crossOrigin='anonymous';
+    im.onload=function(){
+      try{
+        var maxSide=700;
+        var scale=Math.min(1,maxSide/Math.max(im.naturalWidth,im.naturalHeight));
+        var w=Math.max(1,Math.round(im.naturalWidth*scale));
+        var h=Math.max(1,Math.round(im.naturalHeight*scale));
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        var x=c.getContext('2d',{willReadFrequently:true});
+        x.drawImage(im,0,0,w,h);
+        var data=x.getImageData(0,0,w,h).data;
+        function px(pxx,pyy){var i=(pyy*w+pxx)*4;return[data[i],data[i+1],data[i+2],data[i+3]];}
+        var corners=[px(2,2),px(w-3,2),px(2,h-3),px(w-3,h-3)];
+        var bg=[0,1,2].map(function(k){return corners.reduce(function(s,p){return s+p[k];},0)/4;});
+        var minX=w,minY=h,maxX=-1,maxY=-1;
+        for(var yy=0;yy<h;yy++){
+          for(var xx=0;xx<w;xx++){
+            var i=(yy*w+xx)*4;
+            if(data[i+3]<12)continue;
+            var dr=data[i]-bg[0],dg=data[i+1]-bg[1],db=data[i+2]-bg[2];
+            var dist=Math.sqrt(dr*dr+dg*dg+db*db);
+            var nearWhite=data[i]>242&&data[i+1]>242&&data[i+2]>242;
+            var nearBlack=data[i]<18&&data[i+1]<18&&data[i+2]<18;
+            if(dist>34&&!nearWhite&&!nearBlack){
+              if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;
+              if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;
+            }
+          }
+        }
+        if(maxX<0){minX=0;minY=0;maxX=w-1;maxY=h-1;}
+        var padX=Math.round((maxX-minX+1)*0.035),padY=Math.round((maxY-minY+1)*0.035);
+        minX=Math.max(0,minX-padX);maxX=Math.min(w-1,maxX+padX);
+        minY=Math.max(0,minY-padY);maxY=Math.min(h-1,maxY+padY);
+        var cw=maxX-minX+1,ch=maxY-minY+1;
+        var out=document.createElement('canvas');out.width=640;out.height=576;
+        var ox=out.getContext('2d');
+        ox.fillStyle='#fbfbf8';ox.fillRect(0,0,out.width,out.height);
+        var fit=Math.min((out.width*0.92)/cw,(out.height*0.90)/ch);
+        var dw=cw*fit,dh=ch*fit;
+        ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';
+        ox.drawImage(c,minX,minY,cw,ch,(out.width-dw)/2,(out.height-dh)/2,dw,dh);
+        img.src=out.toDataURL('image/png');
+        img.dataset.arranged='1';
+      }catch(e){img.dataset.arranged='1';}
+      img.dataset.arranging='0';
+    };
+    im.onerror=function(){img.dataset.arranging='0';img.dataset.arranged='1';};
+    im.src=src;
+  }
+  function arrangeAll(){document.querySelectorAll('.card .ph img').forEach(processImage);}
+  arrangeAll();
+  var grid=document.getElementById('grid');
+  if(grid)new MutationObserver(arrangeAll).observe(grid,{childList:true,subtree:true});
 })();
 </script>
 </body>
