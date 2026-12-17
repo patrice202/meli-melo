@@ -298,6 +298,38 @@ img{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  .popcats h2,.shopnow,.shopnow:before{animation:none!important}
 }
+ 
+/* ===== v40 — téléphone : même disposition côte à côte que sur MacBook ===== */
+@media(max-width:980px){
+ .hero{grid-template-columns:minmax(210px,.78fr) minmax(0,1.22fr);gap:22px;padding:28px 18px 32px;align-items:center}
+ .hero-copy{align-items:center;gap:16px}
+ .phone{width:min(228px,100%);height:452px}
+ .hero-photo{width:100%;margin:0}
+}
+@media(max-width:640px){
+ .hero{grid-template-columns:minmax(128px,.76fr) minmax(0,1.24fr);gap:10px;padding:18px 10px 22px;align-items:center}
+ .hero-copy{gap:12px}
+ .phone-wrap{width:100%;padding:0}
+ .phone{width:min(158px,100%);height:330px;border-radius:34px;padding:7px;transform:rotate(-2deg)}
+ .phone:before{top:12px;width:58px;height:18px}
+ .phone:after{right:-3px;top:92px;height:64px;box-shadow:-164px 12px 0 -1px #9aa1a8,-164px 42px 0 -1px #9aa1a8}
+ .phone-screen{border-radius:28px;padding:34px 9px 16px}
+ .phone-logo{width:112px;border-radius:14px;padding:5px}
+ .success-check{width:50px;height:50px;margin:15px auto 8px;font-size:30px;box-shadow:0 0 0 7px rgba(53,199,89,.18),0 12px 24px rgba(0,0,0,.28)}
+ .order-success{font-size:17px}
+ .joy-emojis{gap:4px;margin-top:10px}
+ .joy-emojis img{width:31px;height:31px}
+ .shopnow{padding:10px 15px;font-size:12px;white-space:nowrap}
+ .hero-photo{width:100%;aspect-ratio:7/4;border-radius:18px;background-size:contain;background-position:center}
+}
+@media(max-width:380px){
+ .hero{grid-template-columns:minmax(118px,.74fr) minmax(0,1.26fr);gap:8px;padding-left:8px;padding-right:8px}
+ .phone{height:306px}
+ .phone-logo{width:102px}
+ .order-success{font-size:15px}
+ .joy-emojis img{width:28px;height:28px}
+ .shopnow{padding:9px 12px;font-size:11px}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -415,7 +447,7 @@ try{
   db=firebase.firestore();
  }
 }catch(e){db=null;}
-const CATS=[["all","🛍️ All"],["groceries","🍚 Groceries"],["juice","🧃 Juice"],["alcoholbeer","🥃 Alcoholic Beverages"],["vape","💨 Vape"]];
+const CATS=[["all","🛍️ All"],["groceries"," Groceries"],["juice"," Juice"],["alcoholbeer"," Alcoholic Beverages"],["vape"," Vape"]];
 const CATNAME={groceries:"Groceries",juice:"Juice",alcoholbeer:"Alcoholic Beverages",vape:"Vape"};
 const SEED=[];
 let products=[];
