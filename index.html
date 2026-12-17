@@ -993,6 +993,28 @@ body.page-cart .hero-v53,body.page-cart .search-cats,body.page-cart .hero-image-
 body.page-track .hero-v53,body.page-track .search-cats,body.page-track .hero-image-only,body.page-track .best-head,body.page-track main,body.page-track footer,
 body.page-account .hero-v53,body.page-account .search-cats,body.page-account .hero-image-only,body.page-account .best-head,body.page-account main,body.page-account footer{display:none!important}
 body.page-cart #page-cart,body.page-track #page-track,body.page-account #page-account{display:block}
+ 
+/* ===== v87 — même version laptop / ordinateur / téléphone ===== */
+*{box-sizing:border-box}
+img{max-width:100%}
+@media (min-width:1025px){
+ .app-page{max-width:820px}
+}
+@media (max-width:1024px){
+ .app-page{max-width:760px;padding:24px 16px 110px}
+ .hero-v53{padding-left:18px;padding-right:18px}
+}
+@media (max-width:640px){
+ body{padding-bottom:86px}
+ .app-page{padding:18px 12px 110px}
+ .app-page h1{font-size:28px}
+ .page-card{padding:16px;border-radius:18px}
+ .page-card input{font-size:16px}
+ .bottomnav{left:0;right:0;bottom:0;width:100%;border-radius:0}
+ .checkout{font-size:15px;padding:14px 10px}
+ .search-cats{padding-left:12px;padding-right:12px}
+ .hero-image-only{margin-left:12px;margin-right:12px}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1306,25 +1328,8 @@ function checkoutVape(){
  const lines=items.map(i=>i.qty+" x "+i.name+" — "+money(i.price*i.qty));
  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
  const orderNum="MM-"+Math.floor(1000+Math.random()*9000);
- const msg=encodeURIComponent(
-  "Hello Meli-Melo Food Plus!
-"+
-  "Order: "+orderNum+"
-"+
-  "Full name: "+name+"
-"+
-  "Phone: "+phone+"
-"+
-  "Email: "+email+"
-"+
-  "Products:
-"+lines.join("
-")+"
-"+
-  "Total: "+money(total)+"
-"+
-  "Pick Up at the store with your ID (21+)\nPayment: Please tell me how to pay — seller decides."
- );
+ const NL=String.fromCharCode(10);
+ const msg=encodeURIComponent(["Hello Meli-Melo Food Plus!","Order: "+orderNum,"Full name: "+name,"Phone: "+phone,"Email: "+email,"Products:"].concat(lines).concat(["Total: "+money(total),"Pick Up at the store with your ID (21+)","Payment: Please tell me how to pay — seller decides."]).join(NL));
  window.open("https://wa.me/17862785437?text="+msg,"_blank");
 }
 function openTrack(){$("trackBox").classList.add("show");}
@@ -1611,7 +1616,8 @@ function notifySellerWhatsApp(){
  const phone=(document.getElementById('custPhone')?.value||document.getElementById('pageCustPhone')?.value||'').trim();
  const lines=items.map(i=>i.qty+' x '+i.name+' — '+money(i.price*i.qty));
  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
- const msg=encodeURIComponent('🔔 New Meli-Melo order (21+ pickup with ID)\n'+lines.join('\n')+'\nTotal: '+money(total)+(name?'\nCustomer: '+name:'')+(phone?'\nPhone: '+phone:''));
+ const NL=String.fromCharCode(10);
+ const msg=encodeURIComponent(["New Meli-Melo order (21+ pickup with ID)"].concat(lines).concat(["Total: "+money(total),name?"Customer: "+name:"",phone?"Phone: "+phone:""]).filter(Boolean).join(NL));
  window.open('https://wa.me/17862785437?text='+msg,'_blank');
 }
 function confirmAgePickup(){
