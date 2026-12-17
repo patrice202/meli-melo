@@ -451,6 +451,38 @@ img{max-width:100%}
 .dynamic-island{width:66px;height:20px}
 .phone-status .status-icons{gap:7px}
 @media(max-width:640px){.dynamic-island{width:46px;height:14px}.phone-status .status-icons{gap:5px}}
+ 
+/* ===== v45 — sur téléphone, Dynamic Island ne cache plus l’icône Wi-Fi ===== */
+@media(max-width:640px){
+ .phone-status{padding:8px 11px 0;font-size:9.5px}
+ .dynamic-island{left:47%;width:36px;height:13px;top:6px}
+ .dynamic-island:after{right:6px;width:4px;height:4px}
+ .phone-status .status-icons{gap:4px}
+ .wifi-icon{width:12px;height:12px}
+ .battery-icon{width:20px;height:10px}
+}
+@media(max-width:380px){
+ .dynamic-island{left:46%;width:32px}
+ .phone-status{padding-left:10px;padding-right:10px}
+}
+ 
+/* ===== v47 — heure, Dynamic Island, Wi-Fi et batterie parfaitement alignés ===== */
+.phone-status{
+ height:38px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;
+}
+.phone-clock{line-height:1;display:flex;align-items:center;height:20px;font-variant-numeric:tabular-nums}
+.dynamic-island{top:9px;height:20px}
+.phone-status .status-icons{height:20px;display:flex;align-items:center;gap:7px;line-height:0}
+.wifi-icon{width:16px;height:16px;flex:0 0 auto}
+.battery-icon{width:27px;height:13px;flex:0 0 auto}
+@media(max-width:640px){
+ .phone-status{height:30px;padding:0 11px}
+ .phone-clock{height:14px}
+ .dynamic-island{top:8px;height:13px}
+ .phone-status .status-icons{height:14px;gap:5px}
+ .wifi-icon{width:12.5px;height:12.5px}
+ .battery-icon{width:21px;height:10.5px}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -468,7 +500,7 @@ img{max-width:100%}
   </div>
 </header>
 <nav><div class="wrap" id="cats"></div></nav>
-<section class="hero"><div class="hero-copy"><div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="phone-status"><span>9:41</span><span class="dynamic-island"></span><span class="status-icons"><svg class="wifi-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5C7.8 4.8 16.2 4.8 21.5 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.8 13.2c3.7-3.2 8.7-3.2 12.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.8" fill="currentColor"/></svg><svg class="battery-icon" viewBox="0 0 30 14" aria-hidden="true"><rect x="1" y="1.5" width="24" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.2" y="3.7" width="17.5" height="6.6" rx="1.7" fill="currentColor"/><path d="M27.4 4.8v4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div><img class="phone-logo" src="images/logo.jpg" onerror="this.onerror=null;this.src='logo.jpg'" alt="Meli-Melo Food Plus"><div class="success-check">✓</div><div class="order-success">Order Successful</div><div class="joy-emojis"><img src="emoji-laugh.webp" alt=""><img src="emoji-party.webp" alt=""><img src="emoji-star.webp" alt=""></div><div class="phone-nav"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 21.5v-6h5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Home</span><span class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Shop</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20.5 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20.3" r="1.5" fill="currentColor"/><circle cx="17.5" cy="20.3" r="1.5" fill="currentColor"/></svg>Cart</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20.2c1.4-3.4 4-5.1 7-5.1s5.6 1.7 7 5.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Profile</span></div></div></div></div><button class="shopnow" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop Now →</button></div><div class="hero-photo" aria-hidden="true"></div></section>
+<section class="hero"><div class="hero-copy"><div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="phone-status"><span class="phone-clock">9:41</span><span class="dynamic-island"></span><span class="status-icons"><svg class="wifi-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5C7.8 4.8 16.2 4.8 21.5 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.8 13.2c3.7-3.2 8.7-3.2 12.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.8" fill="currentColor"/></svg><svg class="battery-icon" viewBox="0 0 30 14" aria-hidden="true"><rect x="1" y="1.5" width="24" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.2" y="3.7" width="17.5" height="6.6" rx="1.7" fill="currentColor"/><path d="M27.4 4.8v4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div><img class="phone-logo" src="images/logo.jpg" onerror="this.onerror=null;this.src='logo.jpg'" alt="Meli-Melo Food Plus"><div class="success-check">✓</div><div class="order-success">Order Successful</div><div class="joy-emojis"><img src="emoji-laugh.webp" alt=""><img src="emoji-party.webp" alt=""><img src="emoji-star.webp" alt=""></div><div class="phone-nav"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 21.5v-6h5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Home</span><span class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Shop</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20.5 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20.3" r="1.5" fill="currentColor"/><circle cx="17.5" cy="20.3" r="1.5" fill="currentColor"/></svg>Cart</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20.2c1.4-3.4 4-5.1 7-5.1s5.6 1.7 7 5.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Profile</span></div></div></div></div><button class="shopnow" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop Now →</button></div><div class="hero-photo" aria-hidden="true"></div></section>
 <div class="popcats"><h2>Popular Categories</h2></div>
 <main><div class="grid" id="grid"></div></main>
 <footer><div id="contactInfo" style="margin-bottom:8px;line-height:1.7"></div>Meli-Melo Food Plus · Alcohol sales 21+ only · Please drink responsibly</footer>
@@ -808,6 +840,20 @@ $("search").addEventListener("input",()=>{render();showSuggest();});
 $("search").addEventListener("keydown",e=>{if(e.key==="Enter"){$("suggest").classList.remove("show");render();}});
 document.addEventListener("click",e=>{if(!e.target.closest(".searchwrap"))$("suggest").classList.remove("show");});
 renderContacts();render();
+</script>
+ 
+<script>
+(function(){
+  function updatePhoneClock(){
+    var now=new Date();
+    var hours=now.getHours()%12;
+    if(hours===0)hours=12;
+    var minutes=String(now.getMinutes()).padStart(2,'0');
+    document.querySelectorAll('.phone-clock').forEach(function(el){el.textContent=hours+':'+minutes;});
+  }
+  updatePhoneClock();
+  setInterval(updatePhoneClock,1000);
+})();
 </script>
 </body>
 </html>
