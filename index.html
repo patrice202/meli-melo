@@ -176,7 +176,7 @@ footer{background:#032414;border-top:1px solid rgba(255,255,255,.12);padding:34p
 .hero:before{inset:auto auto -220px -160px}
 .hero-copy{width:auto;align-items:flex-start}
 .hero .herologo{width:min(300px,72vw)}
-.hero-photo{height:360px;border-radius:30px;background-image:url("images/hero-man.webp");background-size:cover;background-position:72% center;box-shadow:0 26px 64px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.16);position:relative;overflow:hidden}
+.hero-photo{height:360px;border-radius:30px;background-image:url("hero-man.webp");background-size:cover;background-position:72% center;box-shadow:0 26px 64px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.16);position:relative;overflow:hidden}
 .hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,36,20,.18),transparent 42%);pointer-events:none}
 @media(max-width:760px){
  .hero{padding:24px 16px 28px;grid-template-columns:1fr;gap:20px;background:radial-gradient(520px 300px at 10% 0%,rgba(139,212,80,.18),transparent 62%),linear-gradient(160deg,#073d20,#032414)}
@@ -315,7 +315,7 @@ img{max-width:100%}
   </div>
 </header>
 <nav><div class="wrap" id="cats"></div></nav>
-<section class="hero"><div class="hero-copy"><div class="phone-wrap"><div class="phone"><div class="phone-screen"><img class="phone-logo" src="images/logo.jpg" onerror="this.onerror=null;this.src='logo.jpg'" alt="Meli-Melo Food Plus"><div class="success-check">✓</div><div class="order-success">Order Successful</div><div class="joy-emojis"><img src="images/emoji-laugh.webp" alt=""><img src="images/emoji-party.webp" alt=""><img src="images/emoji-star.webp" alt=""></div></div></div></div><button class="shopnow" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop Now →</button></div><div class="hero-photo" aria-hidden="true"></div></section>
+<section class="hero"><div class="hero-copy"><div class="phone-wrap"><div class="phone"><div class="phone-screen"><img class="phone-logo" src="images/logo.jpg" onerror="this.onerror=null;this.src='logo.jpg'" alt="Meli-Melo Food Plus"><div class="success-check">✓</div><div class="order-success">Order Successful</div><div class="joy-emojis"><img src="emoji-laugh.webp" alt=""><img src="emoji-party.webp" alt=""><img src="emoji-star.webp" alt=""></div></div></div></div><button class="shopnow" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop Now →</button></div><div class="hero-photo" aria-hidden="true"></div></section>
 <div class="popcats"><h2>Popular Categories</h2></div>
 <main><div class="grid" id="grid"></div></main>
 <footer><div id="contactInfo" style="margin-bottom:8px;line-height:1.7"></div>Meli-Melo Food Plus · Alcohol sales 21+ only · Please drink responsibly</footer>
@@ -415,7 +415,7 @@ try{
   db=firebase.firestore();
  }
 }catch(e){db=null;}
-const CATS=[["all","🛍️ All"],["groceries"," Groceries"],["juice"," Juice"],["alcoholbeer"," Alcoholic Beverages"],["vape"," Vape"]];
+const CATS=[["all","🛍️ All"],["groceries","🍚 Groceries"],["juice","🧃 Juice"],["alcoholbeer","🥃 Alcoholic Beverages"],["vape","💨 Vape"]];
 const CATNAME={groceries:"Groceries",juice:"Juice",alcoholbeer:"Alcoholic Beverages",vape:"Vape"};
 const SEED=[];
 let products=[];
