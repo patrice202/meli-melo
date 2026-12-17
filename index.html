@@ -1128,7 +1128,7 @@ img{max-width:100%}
   <button class="page-back" onclick="showPage('home')">← Home</button>
   <h1>Your Cart</h1>
   <div class="page-card"><div id="pageCartItems"></div>
-    <div class="total"><span>Total</span><span id="pageCartTotal">$0.00</span></div>
+    <div id="pageCheckoutInfo"><div class="total"><span>Total</span><span id="pageCartTotal">$0.00</span></div>
     <label>Full name *</label><input type="text" id="pageCustName" placeholder="Your full name" required autocomplete="name">
     <label>Phone number *</label><input type="tel" id="pageCustPhone" placeholder="Your phone number" required autocomplete="tel">
     <label>Email *</label><input type="email" id="pageCustEmail" placeholder="Your email" required autocomplete="email">
@@ -1141,7 +1141,7 @@ img{max-width:100%}
     <p class="small" style="line-height:1.5">🔒 Card payment is processed securely by Stripe. Your card number is never sent by WhatsApp and never saved on this website.</p>
     <button class="checkout" style="background:#063d19" onclick="continueCheckout()">Continue →</button>
     <button class="checkout" style="margin-top:8px" onclick="checkoutVape()">💨 Vape: Order on WhatsApp — seller decides payment</button>
-    <p class="small" style="text-align:center;margin-top:8px">Card payment online coming soon. Alcohol: bring ID (21+) at pickup.</p>
+    <p class="small" style="text-align:center;margin-top:8px">Card payment online coming soon. Alcohol: bring ID (21+) at pickup.</p></div>
   </div>
 </section>
 <section class="app-page" id="page-track">
@@ -2415,6 +2415,19 @@ accountLogin=async function(){
    if(count>=limit){localStorage.setItem(key,'0');securityAlert(email,role,count);}
  }else if(email.includes('@'))localStorage.removeItem('mm_fail_'+email);
 };
+</script>
+<script>
+ 
+const _renderCartPage=renderCartPage;
+renderCartPage=function(){
+ _renderCartPage();
+ const has=typeof cart!=='undefined'&&cart.length>0;
+ const box=document.getElementById('pageCheckoutInfo');
+ if(box)box.style.display=has?'block':'none';
+ const items=document.getElementById('pageCartItems');
+ if(items&&!has)items.innerHTML='<p style="color:#888;text-align:center;padding:30px 0">Your cart is empty.</p>';
+};
+renderCartPage();
 </script>
 </body>
 </html>
