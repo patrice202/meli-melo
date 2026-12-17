@@ -392,6 +392,31 @@ img{max-width:100%}
  .phone-nav{height:52px;padding:5px 5px 8px;font-size:8px}
  .phone-nav b{font-size:15px}
 }
+ 
+/* ===== v42 — icône Wi-Fi sans le mot, navigation du bas bien disposée ===== */
+.wifi-icon{width:17px;height:17px;color:#111;display:block}
+.phone-screen{padding-bottom:92px}
+.phone-nav{
+ height:74px;padding:8px 10px 12px;gap:4px;
+ background:rgba(255,255,252,.98);border-top:1px solid #e0e9d2;
+ box-shadow:0 -10px 24px rgba(35,83,28,.06);
+}
+.phone-nav span{
+ height:54px;border-radius:17px;justify-content:center;gap:4px;
+ color:#70786b;font-size:10.5px;font-weight:650;letter-spacing:.1px;
+}
+.phone-nav svg{width:24px;height:24px;display:block}
+.phone-nav .active{
+ color:#2f8f1d;background:#e8f6dc;
+ box-shadow:inset 0 0 0 1px rgba(76,164,45,.16);
+}
+@media(max-width:640px){
+ .wifi-icon{width:14px;height:14px}
+ .phone-screen{padding-bottom:70px}
+ .phone-nav{height:60px;padding:6px 6px 9px;gap:3px}
+ .phone-nav span{height:45px;border-radius:14px;gap:3px;font-size:8.5px}
+ .phone-nav svg{width:19px;height:19px}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -409,7 +434,7 @@ img{max-width:100%}
   </div>
 </header>
 <nav><div class="wrap" id="cats"></div></nav>
-<section class="hero"><div class="hero-copy"><div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="phone-status"><span>9:41</span><span class="status-icons"><span class="status-bars"><i></i><i></i><i></i><i></i></span><span>Wi-Fi</span><span class="status-battery"></span></span></div><img class="phone-logo" src="images/logo.jpg" onerror="this.onerror=null;this.src='logo.jpg'" alt="Meli-Melo Food Plus"><div class="success-check">✓</div><div class="order-success">Order Successful</div><div class="joy-emojis"><img src="emoji-laugh.webp" alt=""><img src="emoji-party.webp" alt=""><img src="emoji-star.webp" alt=""></div><div class="phone-nav"><span><b>⌂</b>Home</span><span class="active"><b>▦</b>Shop</span><span><b>🛒</b>Cart</span><span><b>○</b>Profile</span></div></div></div></div><button class="shopnow" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop Now →</button></div><div class="hero-photo" aria-hidden="true"></div></section>
+<section class="hero"><div class="hero-copy"><div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="phone-status"><span>9:41</span><span class="status-icons"><span class="status-bars"><i></i><i></i><i></i><i></i></span><svg class="wifi-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5C7.8 4.8 16.2 4.8 21.5 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.8 13.2c3.7-3.2 8.7-3.2 12.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.8" fill="currentColor"/></svg><span class="status-battery"></span></span></div><img class="phone-logo" src="images/logo.jpg" onerror="this.onerror=null;this.src='logo.jpg'" alt="Meli-Melo Food Plus"><div class="success-check">✓</div><div class="order-success">Order Successful</div><div class="joy-emojis"><img src="emoji-laugh.webp" alt=""><img src="emoji-party.webp" alt=""><img src="emoji-star.webp" alt=""></div><div class="phone-nav"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 21.5v-6h5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Home</span><span class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Shop</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20.5 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20.3" r="1.5" fill="currentColor"/><circle cx="17.5" cy="20.3" r="1.5" fill="currentColor"/></svg>Cart</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20.2c1.4-3.4 4-5.1 7-5.1s5.6 1.7 7 5.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Profile</span></div></div></div></div><button class="shopnow" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Shop Now →</button></div><div class="hero-photo" aria-hidden="true"></div></section>
 <div class="popcats"><h2>Popular Categories</h2></div>
 <main><div class="grid" id="grid"></div></main>
 <footer><div id="contactInfo" style="margin-bottom:8px;line-height:1.7"></div>Meli-Melo Food Plus · Alcohol sales 21+ only · Please drink responsibly</footer>
