@@ -1018,6 +1018,55 @@ img{max-width:100%}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+ 
+<style>
+/* Product images — mathematically uniform sizing */
+.card .ph{
+ width:100%!important;
+ aspect-ratio:4/5!important;
+ height:auto!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ background:#ffffff!important;
+ overflow:hidden!important;
+ padding:14px!important;
+ box-sizing:border-box!important;
+}
+.card .ph img{
+ width:100%!important;
+ height:100%!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ object-fit:contain!important;
+ object-position:center center!important;
+ display:block!important;
+ margin:auto!important;
+ transform:none!important;
+}
+.card:hover .ph img{transform:none!important}
+</style>
+ 
+<style>
+/* Responsive — phone, laptop, computer */
+*{box-sizing:border-box}
+img{max-width:100%}
+.grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:16px!important}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:820px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+ .card .ph{padding:8px!important}
+}
+@media(max-width:520px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ .card{border-radius:14px!important}
+ .card .ph{padding:6px!important}
+ .card h3,.card .name{font-size:12px!important;line-height:1.25!important}
+ .card .price{font-size:14px!important}
+ .card button{font-size:11px!important;padding:8px 4px!important}
+}
+</style>
 </head>
 <body>
  
@@ -1039,9 +1088,8 @@ img{max-width:100%}
     <h1>Make Your Purchases,<br>Ready for Pickup</h1>
     <div class="visit-text">
       <p><b>Visit us at:</b></p>
-      <p>170 NE 167th St</p>
-      <p>Miami, FL 33162</p>
-      <p>8am-11PM (7/7)</p>
+      <p id="heroAddress">170 NE 167th St<br>Miami, FL 33162</p>
+      <p id="heroHours">8am-11PM (7/7)</p>
     </div>
   </div>
   <div class="hero-right">
@@ -1058,7 +1106,7 @@ img{max-width:100%}
     <path d="M60 45 l-20 10 22 3 z" fill="#2563eb"/>
     <path d="M82 57 l-3 10 M92 56 l2 10" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
   </svg>
-  <div class="call-numbers"><a href="tel:+13054132092">305-413-2092</a><a href="tel:+17862785437">786-278-5437</a></div>
+  <div class="call-numbers" id="heroPhones"><a href="tel:+13054132092">305-413-2092</a><a href="tel:+17862785437">786-278-5437</a></div>
 </div></div>
 </section>
 <section class="search-cats"><div class="searchwrap"><div class="search"><input id="search" placeholder="Search products... e.g. Couronne" autocomplete="off"><button onclick="render()">Search</button></div><div class="suggest" id="suggest"></div></div><nav><div class="wrap" id="cats"></div></nav></section>
@@ -1108,11 +1156,31 @@ img{max-width:100%}
 </section>
 <section class="app-page" id="page-account">
   <button class="page-back" onclick="showPage('home')">← Home</button>
-  <h1>Account</h1>
-  <div class="page-card" style="text-align:center">
-    <p style="color:#c7d2c4;line-height:1.6">Owner and seller access for Meli-Melo Food Plus.</p>
-    <button class="save" style="width:100%" onclick="openAdmin()">🔐 Owner / Seller Login</button>
+  <div class="page-card" id="accountAuth" style="max-width:460px;margin:24px auto;text-align:left">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:42px">👤</div>
+      <h1 style="margin:8px 0 4px;font-size:30px">Welcome back</h1>
+      <p class="small">Sign in to Meli-Melo Food Plus</p>
+    </div>
+    <label>Username or Email</label>
+    <input type="text" id="accUsername" placeholder="Username or email" autocomplete="username">
+    <label>Password</label>
+    <input type="password" id="accPassword" placeholder="Password" autocomplete="current-password">
+    <div style="text-align:right;margin:-4px 0 14px"><button class="back" style="color:#8ee65a;font-weight:800" onclick="forgotPassword()">Forgot password?</button></div>
+    <button class="save" style="width:100%;padding:15px;font-size:17px" onclick="accountLogin()">Login</button>
+    <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:#8aa08a"><hr style="flex:1;border-color:rgba(255,255,255,.14)">or<hr style="flex:1;border-color:rgba(255,255,255,.14)"></div>
+    <button class="checkout" style="background:#fff;color:#063d19" onclick="document.getElementById('createBuyerBox').style.display=document.getElementById('createBuyerBox').style.display==='none'?'block':'none'">Create a buyer account</button>
+    <div id="createBuyerBox" style="display:none;margin-top:18px">
+      <label>Full name</label><input type="text" id="accName" placeholder="Full name" autocomplete="name">
+      <label>Email</label><input type="email" id="accEmail" placeholder="Email" autocomplete="email">
+      <label>Phone</label><input type="tel" id="accPhone" placeholder="Phone number" autocomplete="tel">
+      <label>Username</label><input type="text" id="accNewUsername" placeholder="Choose a username" autocomplete="username">
+      <label>Password</label><input type="password" id="accNewPassword" placeholder="Choose a password" autocomplete="new-password">
+      <button class="checkout" onclick="accountCreate()">Create Account</button>
+    </div>
+    <p class="small" id="accMsg" style="line-height:1.6;text-align:center"></p>
   </div>
+  <div class="page-card" id="accountDashboard" style="display:none;margin-top:16px"></div>
 </section>
  
 <div class="pinbox" id="ageBox"><div class="pincard" style="max-width:440px;text-align:center">
@@ -1121,6 +1189,14 @@ img{max-width:100%}
 <p class="small" style="line-height:1.6">Your cart contains alcohol and/or vape products. You must bring a valid ID (21+) when you pick up your order at the store.</p>
 <button class="save" style="width:100%" onclick="confirmAgePickup()">Continue</button>
 <button class="back" style="margin-top:14px" onclick="cancelAgePickup()">Cancel</button>
+</div></div>
+ 
+<div class="pinbox" id="buyerPromptBox"><div class="pincard" style="max-width:440px;text-align:center">
+<div style="font-size:44px">🛍️</div>
+<h2>Create a buyer account with Meli-Melo?</h2>
+<p class="small" style="line-height:1.6">Create your account to see your order history with Meli-Melo anytime.</p>
+<button class="save" style="width:100%" onclick="document.getElementById('buyerPromptBox').classList.remove('show');showPage('account');document.getElementById('createBuyerBox').style.display='block';">Create Account</button>
+<button class="back" style="margin-top:14px" onclick="document.getElementById('buyerPromptBox').classList.remove('show');localStorage.setItem('mmBuyerPromptIgnored','1');">Ignore</button>
 </div></div>
 <nav class="bottomnav" aria-label="Main navigation">
   <button class="active" onclick="showPage('home',this)"><svg viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2V20a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20Z"/></svg>Home</button>
@@ -1188,7 +1264,13 @@ img{max-width:100%}
   <div class="panel owneronly">
     <h2>📍 Store contacts &amp; address</h2>
     <label>Address</label>
-    <input type="text" id="cAddress" placeholder="Example: 123 Main St, Miami, FL">
+    <input type="text" id="cAddress" placeholder="Example: 170 NE 167th St">
+    <label>City</label>
+    <input type="text" id="cCity" placeholder="Example: Miami">
+    <label>State</label>
+    <input type="text" id="cState" placeholder="Example: FL">
+    <label>ZIP code</label>
+    <input type="text" id="cZip" placeholder="Example: 33162">
     <label>Phone / WhatsApp</label>
     <input type="text" id="cPhone" placeholder="Example: +1 305 555 0123">
     <label>Opening hours</label>
@@ -1200,6 +1282,7 @@ img{max-width:100%}
   <div class="panel">
     <h2>🗂️ Product history</h2>
     <p class="small">Click Edit to change the name, price or image. Click Delete to remove.</p>
+    <input id="historySearch" type="search" placeholder="🔎 Search product by name…" oninput="renderHistory()" style="width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:12px;margin:8px 0 12px;font-size:15px">
     <p style="margin:12px 0"><button class="edit" onclick="backupProducts()">⬇️ Backup products</button>
     <button class="edit" onclick="document.getElementById('restoreFile').click()">⬆️ Restore backup</button>
     <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreProducts(event)"></p>
@@ -1346,12 +1429,23 @@ function trackOrder(){
 function renderOrders(){
  const el=$("ordersList");if(!el)return;
  el.innerHTML=orders.length?orders.map(o=>`<div class="hist"><div class="grow"><b>${o.num}</b> · ${o.name} · ${o.phone}<br>
- <span class="small">${o.items.map(i=>i.qty+" x "+i.name).join(", ")}<br>Total: ${money(o.total)} · ${o.paid?"💳 Paid":"Pay at pickup"}</span></div>
- <select onchange="setOrderStatus('${o.id}',this.value)" style="width:auto">
+ <span class="small">${o.items.map(i=>i.qty+" x "+i.name).join(", ")}<br>Total: ${money(o.total)} · ${o.paid?"✅ Paid":"Pay at pickup — not paid"}</span></div>
+ <select onchange="setOrderStatus('${o.id}',this.value,this)" style="width:auto" ${o.statusChangedAt&&Date.now()-o.statusChangedAt>20*60*1000?"disabled title=\"Status locked after 20 minutes\"":""}>
  ${["Received","Preparing","Ready for pickup","Completed"].map(st=>`<option ${st===o.status?"selected":""}>${st}</option>`).join("")}
  </select></div>`).join(""):'<p class="small">No orders yet.</p>';
 }
-function setOrderStatus(id,status){if(db)db.collection("orders").doc(id).update({status});}
+function setOrderStatus(id,status,el){
+ const o=orders.find(x=>x.id===id);
+ if(o&&o.statusChangedAt&&Date.now()-o.statusChangedAt>20*60*1000){
+   alert("Status locked. After 20 minutes, the status can no longer be changed.");
+   if(el)el.value=o.status;
+   return;
+ }
+ const now=Date.now();
+ if(o){o.status=status;o.statusChangedAt=now;}
+ if(db)db.collection("orders").doc(id).update({status,statusChangedAt:now});
+ setTimeout(renderOrders,20*60*1000+1000);
+}
 /* OWNER */
 const OWNER_PIN="4040";
 const SELLER_PIN="1234";
@@ -1561,7 +1655,7 @@ renderContacts();render();
     im.onerror=function(){img.dataset.arranging='0';img.dataset.arranged='1';};
     im.src=src;
   }
-  function arrangeAll(){document.querySelectorAll('.card .ph img').forEach(processImage);}
+  function arrangeAll(){}
   arrangeAll();
   var grid=document.getElementById('grid');
   if(grid)new MutationObserver(arrangeAll).observe(grid,{childList:true,subtree:true});
@@ -1659,6 +1753,668 @@ function continueCheckout(){
  // Real charging must go through Stripe secure checkout once the Stripe account is connected.
  placeOrder();
 }
+</script>
+<script>
+ 
+const CEO_EMAIL="tiblankado@gmail.com";
+const MANAGER_EMAIL="josephchristin001@gmail.com";
+let currentAccount=null;
+async function hashPass(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function accMsg(t){document.getElementById('accMsg').textContent=t;}
+async function accountCreate(){
+ const name=accName.value.trim(),email=accEmail.value.trim().toLowerCase(),phone=accPhone.value.trim(),username=accNewUsername.value.trim().toLowerCase(),password=accNewPassword.value;
+ if(!name||!email||!phone||!username||!password){accMsg('Please fill all sections.');return;}
+ if(email===CEO_EMAIL||email===MANAGER_EMAIL){accMsg('This email is reserved. Please login.');return;}
+ const data={name,email,phone,username,role:'buyer',passHash:await hashPass(password),createdAt:Date.now()};
+ try{
+  if(db){const q=await db.collection('accounts').where('username','==',username).get();if(!q.empty){accMsg('Username not available, try another one.');return;}
+   await db.collection('accounts').add(data);}
+  currentAccount=data;showAccountDashboard();accMsg('Account created. Welcome '+name+'!');
+ }catch(e){accMsg('Account not found.');}
+}
+async function accountLogin(){
+ const id=accUsername.value.trim().toLowerCase(),password=accPassword.value.trim();
+ if(!id||!password){accMsg('Enter username/email and password.');return;}
+ // CEO access
+ if(id===CEO_EMAIL||id==='ceo'||id==='tiblan'){
+   if(password===atob('VGlibGFuMjAyNg==')||password===OWNER_PIN){currentAccount={name:'Ti Blan',email:CEO_EMAIL,username:'ceo',role:'ceo'};showAccountDashboard();return;}
+   accMsg('CEO login failed. Check the email and password exactly, with capital T.');return;
+ }
+ if(id===MANAGER_EMAIL||id==='manager'){
+   // Manager first login: password is saved on first successful create/login setup in accounts
+   try{
+     if(db){const q=await db.collection('accounts').where('email','==',MANAGER_EMAIL).get();
+       if(q.empty){const data={name:'Manager',email:MANAGER_EMAIL,username:'manager',role:'manager',passHash:await hashPass(password),createdAt:Date.now()};
+         await db.collection('accounts').add(data);currentAccount=data;showAccountDashboard();accMsg('Manager account activated.');return;}
+       const data=q.docs[0].data();if(data.passHash===await hashPass(password)){currentAccount={...data,docId:q.docs[0].id};showAccountDashboard();return;}
+     }
+   }catch(e){accMsg('Account not found.');return;}
+   accMsg('Wrong manager password.');return;
+ }
+ try{
+  if(!db){accMsg('Accounts need internet/Firebase.');return;}
+  let q=await db.collection('accounts').where('username','==',id).get();
+  if(q.empty)q=await db.collection('accounts').where('email','==',id).get();
+  if(q.empty){accMsg('Account not found.');return;}
+  const doc=q.docs[0],data=doc.data();
+  if(data.passHash!==await hashPass(password)){accMsg('Wrong password.');return;}
+  currentAccount={...data,docId:doc.id};showAccountDashboard();
+ }catch(e){accMsg('Account not found.');}
+}
+async function showAccountDashboard(){
+ const d=document.getElementById('accountDashboard');document.getElementById('accountAuth').style.display='none';d.style.display='block';window.scrollTo({top:0,behavior:'smooth'});
+ const a=currentAccount;
+ let extra='';
+ if(a.role==='buyer'){
+   extra='<h3>My purchase history</h3><div id="buyerHistory">Loading…</div>';
+ }else if(a.role==='employer'){
+   extra='<p>Employer access: add a product, set its price, and modify products only.</p><button class="save" style="width:100%" onclick="openEmployerProducts()">Open Products</button>'
+   +'<h3>Change password</h3><label>Email (cannot be deleted)</label><input value="'+a.email+'" disabled>'
+   +'<label>New password</label><input type="password" id="empNewPass" placeholder="New password"><button class="checkout" onclick="changeMyPassword()">Change Password</button>';
+ }else if(a.role==='ceo'||a.role==='manager'){
+   extra='<p>Full system access.</p><button class="save" style="width:100%" onclick="openFullAdmin()">Open Full System</button>';
+ }
+ d.scrollIntoView({behavior:'smooth'});d.innerHTML='<h2 style="margin-top:0">Welcome, '+a.name+'</h2><p class="small">'+a.email+' · '+a.role+'</p>'+extra+'<button class="checkout" style="background:#c0392b;margin-top:20px" onclick="accountLogout()">Log out</button>';
+ if(a.role==='buyer')loadBuyerHistory();
+ 
+}
+function accountLogout(){currentAccount=null;document.getElementById('accountDashboard').style.display='none';document.getElementById('accountAuth').style.display='block';accMsg('');showPage('home');}
+async function loadBuyerHistory(){
+ const el=document.getElementById('buyerHistory');if(!db){el.textContent='No history.';return;}
+ try{const snap=await db.collection('orders').get();const mine=snap.docs.map(x=>x.data()).filter(o=>(o.email&&o.email===currentAccount.email)||(o.phone&&currentAccount.phone&&o.phone.replace(/[^0-9]/g,'')===currentAccount.phone.replace(/[^0-9]/g,'')));
+ el.innerHTML=mine.length?mine.map(o=>'<p><b>'+o.num+'</b> · '+money(o.total)+' · '+o.status+'<br><span class="small">'+o.items.map(i=>i.qty+' x '+i.name).join(', ')+'</span></p>').join(''):'No purchases yet.';
+ }catch(e){el.textContent='Error: '+e.message;}
+}
+async function addEmployer(){
+ const name=document.getElementById('newEmpName').value.trim(),email=document.getElementById('newEmpEmail').value.trim().toLowerCase();
+ const msg=document.getElementById('empMsg');
+ if(!name||!email){msg.textContent='Enter employer name and email.';return;}
+ const username=name.toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const temp='MM-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ const data={name,email,username,role:'employer',passHash:await hashPass(temp),mustChangePassword:true,createdAt:Date.now(),createdBy:currentAccount.email};
+ try{
+  if(db)await db.collection('accounts').add(data);
+  msg.textContent='Employer added. Username: '+username+' · Temporary password sent by email.';
+  const subject=encodeURIComponent('Meli-Melo Food Plus — Your employer account');
+  const body=encodeURIComponent('Hello '+name+',\n\nYour Meli-Melo employer account is ready.\nUsername: '+username+'\nEmail: '+email+'\nTemporary password: '+temp+'\n\nCreate your password now: https://melimelofoodplus.com/#account\nLogin with your username or email and the temporary password, then create your new password right away.\nYour email cannot be deleted.');
+  window.open('mailto:'+email+'?subject='+subject+'&body='+body,'_blank');
+  loadEmployers();
+ }catch(e){msg.textContent='Error: '+e.message;}
+}
+async function loadEmployers(){
+ const el=document.getElementById('employerList');if(!el||!db)return;
+ try{const snap=await db.collection('accounts').where('role','==','employer').get();
+ el.innerHTML=snap.empty?'No employer yet.':snap.docs.map(doc=>{const e=doc.data();return '<p><b>'+e.name+'</b> · '+e.email+' · @'+e.username+' <button class="back" onclick="deleteEmployer(\''+doc.id+'\')">Delete</button></p>';}).join('');
+ }catch(e){el.textContent='Error: '+e.message;}
+}
+async function deleteEmployer(id){if(!confirm('Delete this employer from the system?'))return;await db.collection('accounts').doc(id).delete();loadEmployers();}
+async function loadAllOrders(){
+ const el=document.getElementById('allOrders');if(!el||!db)return;
+ try{const snap=await db.collection('orders').get();const list=snap.docs.map(x=>x.data());
+ el.innerHTML=list.length?list.map(o=>'<p><b>'+o.num+'</b> · '+o.name+' · '+o.phone+' · '+money(o.total)+' · '+o.status+'</p>').join(''):'No orders yet.';
+ }catch(e){el.textContent='Error: '+e.message;}
+}
+async function changeMyPassword(){
+ const p=document.getElementById('empNewPass').value;if(!p){alert('Enter a new password.');return;}
+ if(db&&currentAccount.docId)await db.collection('accounts').doc(currentAccount.docId).update({passHash:await hashPass(p),mustChangePassword:false});
+ alert('Password changed. Your email stays the same.');
+}
+async function changeMyEmail(){
+ const email=document.getElementById('myNewEmail').value.trim().toLowerCase();if(!email)return;
+ currentAccount.email=email;alert('Email saved for this session: '+email);
+}
+function openEmployerProducts(){ROLE='seller';document.getElementById('shopView').style.display='none';document.getElementById('adminView').classList.add('show');document.querySelectorAll('.owneronly').forEach(e=>e.style.display='none');renderHistory();window.scrollTo(0,0);}
+function openFullAdmin(){ROLE='owner';document.getElementById('shopView').style.display='none';document.getElementById('adminView').classList.add('show');document.querySelectorAll('.owneronly').forEach(e=>e.style.display='block');renderHistory();renderOrders();window.scrollTo(0,0);}
+</script>
+<script>
+ 
+async function managerForgotPassword(){
+ const id=document.getElementById('accUsername').value.trim().toLowerCase();
+ if(id!==MANAGER_EMAIL&&id!=='manager'){accMsg('Enter the manager email first, then press Forgot password.');return;}
+ const temp='MM-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ try{
+  if(db){
+   const q=await db.collection('accounts').where('email','==',MANAGER_EMAIL).get();
+   const data={name:'Manager',email:MANAGER_EMAIL,username:'manager',role:'manager',passHash:await hashPass(temp),mustChangePassword:true,updatedAt:Date.now()};
+   if(q.empty)await db.collection('accounts').add(data);
+   else await db.collection('accounts').doc(q.docs[0].id).update(data);
+  }
+  accMsg('Temporary password sent to the manager email. Login with it, then change your password.');
+  const subject=encodeURIComponent('Meli-Melo Food Plus — Manager temporary password');
+  const body=encodeURIComponent('Hello Manager,\n\nYour temporary password is: '+temp+'\n\nLogin on melimelofoodplus.com with your email and this temporary password, then change your password in your account.');
+  window.open('mailto:'+MANAGER_EMAIL+'?subject='+subject+'&body='+body,'_blank');
+ }catch(e){accMsg('Account not found.');}
+}
+</script>
+<script>
+ 
+async function forgotPassword(){
+ const id=document.getElementById('accUsername').value.trim().toLowerCase();
+ if(!id){accMsg('Enter your username or email first.');return;}
+ let email=id,username=id,name='';
+ if(id===CEO_EMAIL||id==='ceo'||id==='tiblan'){email=CEO_EMAIL;username='ceo';name='Ti Blan';}
+ else if(id===MANAGER_EMAIL||id==='manager'){email=MANAGER_EMAIL;username='manager';name='Manager';}
+ else{
+   try{
+     if(db){let q=await db.collection('accounts').where('email','==',id).get();
+       if(q.empty)q=await db.collection('accounts').where('username','==',id).get();
+       if(q.empty){accMsg('No account found with this username or email.');return;}
+       const data=q.docs[0].data();email=data.email;username=data.username;name=data.name;
+       const temp='MM-'+Math.random().toString(36).slice(2,8).toUpperCase();
+       await db.collection('accounts').doc(q.docs[0].id).update({passHash:await hashPass(temp),mustChangePassword:true});
+       sendResetEmail(email,username,name,temp);return;
+     }
+   }catch(e){accMsg('Account not found.');return;}
+ }
+ const temp='MM-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ try{
+   if(db&&(email===MANAGER_EMAIL)){
+     const q=await db.collection('accounts').where('email','==',MANAGER_EMAIL).get();
+     const data={name:'Manager',email:MANAGER_EMAIL,username:'manager',role:'manager',passHash:await hashPass(temp),mustChangePassword:true,updatedAt:Date.now()};
+     if(q.empty)await db.collection('accounts').add(data);else await db.collection('accounts').doc(q.docs[0].id).update(data);
+   }
+ }catch(e){}
+ sendResetEmail(email,username,name,temp);
+}
+function sendResetEmail(email,username,name,temp){
+ accMsg('We sent your username and a link to change your password to '+email+'.');
+ const link='https://melimelofoodplus.com/#account';
+ const subject=encodeURIComponent('Meli-Melo Food Plus — Change your password');
+ const body=encodeURIComponent('Hello '+(name||username)+',\n\nYour username is: '+username+'\nYour temporary password is: '+temp+'\n\nChange your password here: '+link+'\nLogin with your username or email and the temporary password, then choose a new password in your account.');
+ window.open('mailto:'+email+'?subject='+subject+'&body='+body,'_blank');
+}
+</script>
+<script>
+ 
+(function(){
+ const oldAlert=window.alert;
+ window.alert=function(msg){
+   oldAlert(msg);
+   try{
+     if(String(msg).includes('Order')&&String(msg).includes('received')&&!currentAccount&&!localStorage.getItem('mmBuyerPromptIgnored')&&!localStorage.getItem('mmFirstPurchaseDone')){
+       localStorage.setItem('mmFirstPurchaseDone','1');
+       setTimeout(()=>document.getElementById('buyerPromptBox').classList.add('show'),300);
+     }
+   }catch(e){}
+ };
+})();
+</script>
+<script>
+ 
+async function addManager(){
+ if(!currentAccount||currentAccount.role!=='ceo'){alert('Only the CEO can add a manager.');return;}
+ const name=document.getElementById('newMgrName').value.trim(),email=document.getElementById('newMgrEmail').value.trim().toLowerCase();
+ const msg=document.getElementById('mgrMsg');
+ if(!name||!email){msg.textContent='Enter manager name and email.';return;}
+ const username=name.toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const temp='MM-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ const data={name,email,username,role:'manager',passHash:await hashPass(temp),mustChangePassword:true,createdAt:Date.now(),createdBy:currentAccount.email};
+ try{
+  if(db)await db.collection('accounts').add(data);
+  msg.textContent='Manager added with manager permissions. Username: '+username;
+  const subject=encodeURIComponent('Meli-Melo Food Plus — Your manager account');
+  const body=encodeURIComponent('Hello '+name+',\n\nYour Meli-Melo manager account is ready.\nUsername: '+username+'\nEmail: '+email+'\nTemporary password: '+temp+'\n\nCreate your password now: https://melimelofoodplus.com/#account\nLogin with your username or email and the temporary password, then create your new password right away.\nYou have manager permissions.');
+  window.open('mailto:'+email+'?subject='+subject+'&body='+body,'_blank');
+ }catch(e){msg.textContent='Account not found.';}
+}
+</script>
+<script>
+ 
+function accountSubPage(title,body){
+ const d=document.getElementById('accountDashboard');
+ d.innerHTML='<button class="page-back" onclick="showAccountDashboard()">← Back</button><h2>'+title+'</h2>'+body;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function openAddManagerPage(){
+ accountSubPage('Add new manager','<label>Manager full name / username</label><input id="newMgrName" placeholder="Manager name"><label>Manager email</label><input id="newMgrEmail" type="email" placeholder="Manager email"><button class="checkout" onclick="addManager()">Add Manager</button><p class="small" id="mgrMsg"></p>');
+}
+function openAddEmployerPage(){
+ accountSubPage('Add new employer','<label>Employer full name / username</label><input id="newEmpName" placeholder="Employer name"><label>Employer email</label><input id="newEmpEmail" type="email" placeholder="Employer email"><button class="checkout" onclick="addEmployer()">Add Employer</button><p class="small" id="empMsg"></p>');
+}
+async function openDeletePage(){
+ accountSubPage('Delete managers and employers','<div id="deleteList">Loading…</div>');
+ const el=document.getElementById('deleteList');if(!db){el.textContent='Account not found.';return;}
+ try{
+  const snap=await db.collection('accounts').get();
+  const people=snap.docs.filter(doc=>['manager','employer'].includes(doc.data().role));
+  el.innerHTML=people.length?people.map(doc=>{const e=doc.data();const can=currentAccount.role==='ceo'||e.role==='employer';
+   return '<p><b>'+e.name+'</b> · '+e.email+' · '+e.role+(can?' <button class="back" style="color:#ff7b72" onclick="revokeAccess(\''+doc.id+'\')">Delete</button>':'')+'</p>';}).join(''):'No manager or employer.';
+ }catch(e){el.textContent='Account not found.';}
+}
+async function revokeAccess(id){
+ if(!confirm('Delete this access? This email will no longer have access.'))return;
+ try{
+  const doc=await db.collection('accounts').doc(id).get();const e=doc.data();
+  if(currentAccount.role!=='ceo'&&e.role==='manager'){alert('Only the CEO can delete a manager.');return;}
+  await db.collection('employeeHistory').add({name:e.name,email:e.email,username:e.username,role:e.role,status:'revoked',revokedAt:Date.now(),revokedBy:currentAccount.name+' ('+currentAccount.email+')'});
+  await db.collection('accounts').doc(id).delete();
+  alert('Access deleted. This person can only create a buyer account with this email.');
+  openDeletePage();
+ }catch(err){alert('Account not found.');}
+}
+async function openEmployeeHistory(){
+ accountSubPage('Employee history','<div id="historyList">Loading…</div>');
+ const el=document.getElementById('historyList');if(!db){el.textContent='No history.';return;}
+ try{
+  const active=await db.collection('accounts').get();
+  const hist=await db.collection('employeeHistory').get();
+  let rows=active.docs.filter(d=>['manager','employer'].includes(d.data().role)).map(d=>{const e=d.data();return '<p><b>'+e.name+'</b> · '+e.role+' · Status: active</p>';});
+  rows=rows.concat(hist.docs.map(d=>{const e=d.data();const date=new Date(e.revokedAt).toLocaleDateString();return '<p><b>'+e.name+'</b> · '+e.role+' · Status: revoked '+date+' by '+e.revokedBy+'</p>';}));
+  el.innerHTML=rows.length?rows.join(''):'No employees yet.';
+ }catch(e){el.textContent='No history.';}
+}
+// Replace dashboard links for CEO/manager after render
+const _showAccountDashboard=showAccountDashboard;
+showAccountDashboard=async function(){
+ await _showAccountDashboard();
+ if(currentAccount&&(currentAccount.role==='ceo'||currentAccount.role==='manager')){
+  const d=document.getElementById('accountDashboard');
+  const links=document.createElement('div');
+  links.innerHTML='<h3>Management</h3>'
+   +(currentAccount.role==='ceo'?'<p><a href="#" onclick="openAddManagerPage();return false;" style="color:#8ee65a;font-weight:800">Add new manager</a></p>':'')
+   +'<p><a href="#" onclick="openAddEmployerPage();return false;" style="color:#8ee65a;font-weight:800">Add new employer</a></p>'
+   +'<p><a href="#" onclick="openDeletePage();return false;" style="color:#ff7b72;font-weight:800">Delete managers and employers</a></p>'
+   +'<p><a href="#" onclick="openEmployeeHistory();return false;" style="color:#8ee65a;font-weight:800">Employee history</a></p>';
+  d.insertBefore(links,d.lastElementChild);
+ }
+};
+</script>
+<script>
+ 
+// Firebase Auth secure login — no passwords in code
+async function roleForEmail(email){
+ if(email===CEO_EMAIL)return {name:'Ti Blan',email,username:'ceo',role:'ceo'};
+ if(email===MANAGER_EMAIL)return {name:'Manager',email,username:'manager',role:'manager'};
+ try{
+  if(db){const q=await db.collection('accounts').where('email','==',email).get();
+   if(!q.empty)return {...q.docs[0].data(),docId:q.docs[0].id};}
+ }catch(e){}
+ return {name:email.split('@')[0],email,username:email.split('@')[0],role:'buyer'};
+}
+accountLogin=async function(){
+ const id=document.getElementById('accUsername').value.trim().toLowerCase();
+ const password=document.getElementById('accPassword').value.trim();
+ if(!id||!password){accMsg('Enter username/email and password.');return;}
+ let email=id;
+ if(id==='ceo'||id==='tiblan')email=CEO_EMAIL;
+ if(id==='manager')email=MANAGER_EMAIL;
+ if(!email.includes('@')){
+   try{const q=await db.collection('accounts').where('username','==',id).get();
+     if(q.empty){accMsg('Account not found.');return;}email=q.docs[0].data().email;
+   }catch(e){accMsg('Account not found.');return;}
+ }
+ try{
+   await firebase.auth().signInWithEmailAndPassword(email,password);
+   currentAccount=await roleForEmail(email);
+   showAccountDashboard();
+ }catch(e){accMsg(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'?'Wrong password. Press Forgot password? to create your password.':'Account not found.');}
+};
+accountCreate=async function(){
+ const name=accName.value.trim(),email=accEmail.value.trim().toLowerCase(),phone=accPhone.value.trim(),username=accNewUsername.value.trim().toLowerCase(),password=accNewPassword.value;
+ if(!name||!email||!phone||!username||!password){accMsg('Please fill all sections.');return;}
+ try{
+  const q=await db.collection('accounts').where('username','==',username).get();
+  if(!q.empty){accMsg('Username not available, try another one.');return;}
+  await firebase.auth().createUserWithEmailAndPassword(email,password);
+  const data={name,email,phone,username,role:'buyer',createdAt:Date.now()};
+  await db.collection('accounts').add(data);
+  currentAccount=data;showAccountDashboard();
+ }catch(e){accMsg(e.code==='auth/email-already-in-use'?'Account already exists. Please login.':'Account not found.');}
+};
+forgotPassword=async function(){
+ const id=document.getElementById('accUsername').value.trim().toLowerCase();
+ if(!id){accMsg('Enter your username or email first.');return;}
+ let email=id;
+ if(id==='ceo'||id==='tiblan')email=CEO_EMAIL;
+ if(id==='manager')email=MANAGER_EMAIL;
+ if(!email.includes('@')){
+   try{const q=await db.collection('accounts').where('username','==',id).get();
+     if(q.empty){accMsg('Account not found.');return;}email=q.docs[0].data().email;
+   }catch(e){accMsg('Account not found.');return;}
+ }
+ try{
+   await firebase.auth().sendPasswordResetEmail(email);
+   accMsg('We sent you an email with a link to create your new password.');
+ }catch(e){accMsg('Account not found.');}
+};
+</script>
+<script>
+ 
+async function invitePerson(name,email,role){
+ const username=name.toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const temp='MM-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ const data={name,email,username,role,passHash:await hashPass(temp),mustChangePassword:true,createdAt:Date.now(),createdBy:currentAccount?currentAccount.email:''};
+ try{if(db)await db.collection('accounts').add(data);}catch(e){/* invite still goes out */}
+ try{await firebase.auth().sendPasswordResetEmail(email);}catch(e){}
+ const subject=encodeURIComponent('Meli-Melo Food Plus — Your '+role+' account');
+ const body=encodeURIComponent('Hello '+name+',\n\nYou have been added to Meli-Melo Food Plus as '+role+'.\nUsername: '+username+'\nEmail: '+email+'\nTemporary password: '+temp+'\n\nCreate your password now: https://melimelofoodplus.com/#account\nLogin with your username or email and the temporary password, then create your new password right away.');
+ window.open('mailto:'+email+'?subject='+subject+'&body='+body,'_blank');
+ return username;
+}
+addManager=async function(){
+ const name=document.getElementById('newMgrName').value.trim(),email=document.getElementById('newMgrEmail').value.trim().toLowerCase();
+ const msg=document.getElementById('mgrMsg');
+ if(!name||!email){msg.textContent='Enter manager name and email.';return;}
+ const username=await invitePerson(name,email,'manager');
+ msg.textContent='Manager added with manager permissions. Username: '+username+'. Email sent to create password.';
+};
+addEmployer=async function(){
+ const name=document.getElementById('newEmpName').value.trim(),email=document.getElementById('newEmpEmail').value.trim().toLowerCase();
+ const msg=document.getElementById('empMsg');
+ if(!name||!email){msg.textContent='Enter employer name and email.';return;}
+ const username=await invitePerson(name,email,'employer');
+ msg.textContent='Employer added. Username: '+username+'. Email sent to create password.';
+};
+</script>
+<script>
+ 
+invitePerson=async function(name,email,role){
+ const username=name.toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const temp='MM-'+Math.random().toString(36).slice(2,10).toUpperCase()+'2026';
+ const data={name,email,username,role,mustChangePassword:true,createdAt:Date.now(),createdBy:currentAccount?currentAccount.email:''};
+ try{if(db)await db.collection('accounts').add(data);}catch(e){}
+ try{
+   const secondary=firebase.initializeApp(FIREBASE_CONFIG,'invite-'+Date.now());
+   try{await secondary.auth().createUserWithEmailAndPassword(email,temp);}catch(e){/* already exists */}
+   await secondary.auth().sendPasswordResetEmail(email);
+   await secondary.delete();
+ }catch(e){
+   try{await firebase.auth().sendPasswordResetEmail(email);}catch(err){}
+ }
+ return username;
+};
+</script>
+<script>
+ 
+openEmployeeHistory=async function(){
+ accountSubPage('Employee history','<div id="historyList">Loading…</div>');
+ const el=document.getElementById('historyList');
+ let rows=[
+  '<p><b>Ti Blan</b> · '+CEO_EMAIL+' · ceo · Status: active</p>',
+  '<p><b>Manager</b> · '+MANAGER_EMAIL+' · manager · Status: active</p>'
+ ];
+ if(db){
+  try{
+   const active=await db.collection('accounts').get();
+   active.docs.filter(d=>['ceo','manager','employer'].includes(d.data().role)).forEach(d=>{
+     const e=d.data();const date=e.createdAt?new Date(e.createdAt).toLocaleDateString():'';
+     rows.push('<p><b>'+e.name+'</b> · '+e.email+' · @'+(e.username||'')+' · '+e.role+' · Status: active'+(date?' · Added '+date:'')+(e.createdBy?' by '+e.createdBy:'')+'</p>');
+   });
+   const hist=await db.collection('employeeHistory').get();
+   hist.docs.forEach(d=>{const e=d.data();const date=e.revokedAt?new Date(e.revokedAt).toLocaleDateString():'';
+     rows.push('<p><b>'+e.name+'</b> · '+e.email+' · '+e.role+' · Status: revoked '+date+' by '+e.revokedBy+'</p>');});
+  }catch(e){}
+ }
+ el.innerHTML=rows.join('');
+};
+</script>
+<script>
+ 
+roleForEmail=async function(email){
+ if(email===CEO_EMAIL)return {name:'Ti Blan',email,username:'ceo',role:'ceo'};
+ if(email===MANAGER_EMAIL)return {name:'Manager',email,username:'manager',role:'manager'};
+ try{
+  if(db){
+   const doc=await db.collection('accounts').doc(email).get();
+   if(doc.exists)return {...doc.data(),docId:doc.id};
+   const q=await db.collection('accounts').where('email','==',email).get();
+   if(!q.empty)return {...q.docs[0].data(),docId:q.docs[0].id};
+  }
+ }catch(e){}
+ return {name:email.split('@')[0],email,username:email.split('@')[0],role:'buyer'};
+};
+const _invitePerson=invitePerson;
+invitePerson=async function(name,email,role){
+ const username=name.toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const data={name,email,username,role,mustChangePassword:true,createdAt:Date.now(),createdBy:currentAccount?currentAccount.email:''};
+ try{if(db)await db.collection('accounts').doc(email).set(data);}catch(e){}
+ return _invitePerson(name,email,role);
+};
+</script>
+<script>
+ 
+renderHistory=function(){
+ const q=(document.getElementById('historySearch')?.value||'').toLowerCase().trim();
+ const list=q?products.filter(p=>p.name.toLowerCase().includes(q)):products;
+ document.getElementById('history').innerHTML=list.length?list.map(p=>`
+  <div class="hist"><img src="${p.img}"><div class="grow"><b>${p.name}</b><br>
+  <span class="small">${CATNAME[p.cat]} · ${p.price>0?money(p.price):"no price yet"}</span></div>
+  <button class="edit" onclick="editProduct('${p.id}')">✏️ Edit</button>
+  <button class="del" onclick="deleteProduct('${p.id}')">🗑️ Delete</button></div>`).join("")
+  :'<p class="small">No product found.</p>';
+};
+</script>
+<script>
+ 
+async function clearTestHistory(){
+ if(!db||!currentAccount||currentAccount.role!=='ceo')return;
+ if(!confirm('Remove test entries from employee history?'))return;
+ const snap=await db.collection('employeeHistory').get();
+ for(const d of snap.docs){
+   const e=d.data();
+   if(['antoniosaintilmond1@gmail.com','patricesaintilmond1@gmail.com'].includes((e.email||'').toLowerCase()))await d.ref.delete();
+ }
+ openEmployeeHistory();
+}
+const _openEmployeeHistory=openEmployeeHistory;
+openEmployeeHistory=async function(){
+ await _openEmployeeHistory();
+ const el=document.getElementById('historyList');
+ if(el&&currentAccount&&currentAccount.role==='ceo'){
+   el.insertAdjacentHTML('beforeend','<p style="margin-top:16px"><button onclick="clearTestHistory()" style="background:#c0392b;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer">Remove test entries</button></p>');
+ }
+};
+</script>
+<script>
+ 
+function orderDate(o){const t=o.createdAt||o.ts||o.date||o.time;const d=t?new Date(t):new Date();return d;}
+async function archiveOrder(id){
+ const o=orders.find(x=>x.id===id);if(!o)return;
+ if(o.status!=='Completed'){alert('Only a completed order can be archived.');return;}
+ o.archived=true;o.archivedAt=Date.now();
+ if(db)await db.collection('orders').doc(id).update({archived:true,archivedAt:o.archivedAt});
+ renderOrders();
+}
+async function deleteFakeOrder(id){
+ const _o=orders.find(x=>x.id===id);if(_o&&_o.paid){alert('Paid order cannot be removed.');return;}if(!confirm('Remove this fake/test order?'))return;
+ orders=orders.filter(o=>o.id!==id);
+ if(db)await db.collection('orders').doc(id).delete();
+ renderOrders();
+}
+renderOrders=function(){
+ const el=document.getElementById('ordersList');if(!el)return;
+ const active=orders.filter(o=>!o.archived);
+ const archived=orders.filter(o=>o.archived);
+ let h=active.length?active.map(o=>{
+  const d=orderDate(o);const locked=o.statusChangedAt&&Date.now()-o.statusChangedAt>20*60*1000;
+  return `<div class="hist"><div class="grow"><b>${o.num}</b> · ${o.name} · ${o.phone}<br>
+  <span class="small">${d.toLocaleDateString('en-US',{weekday:'long'})} · ${d.toLocaleDateString()}<br>${o.items.map(i=>i.qty+" x "+i.name).join(", ")}<br>Total: ${money(o.total)} · ${o.paid?"💳 Paid":"Pay at pickup"}</span></div>
+  <select onchange="setOrderStatus('${o.id}',this.value,this)" style="width:auto" ${locked?'disabled':''}>
+  ${["Received","Preparing","Ready for pickup","Completed"].map(st=>`<option ${st===o.status?"selected":""}>${st}</option>`).join("")}
+  </select>
+  ${o.status==='Completed'?`<button class="edit" onclick="archiveOrder('${o.id}')">🗂️ Archive</button>`:''}
+  ${o.paid?'':'<button class="del" onclick="deleteFakeOrder(\'${o.id}\')">Remove fake</button>'}</div>`;
+ }).join(''):'<p class="small">No orders yet.</p>';
+ if(archived.length){
+  h+='<h3 style="margin:20px 0 10px">🗂️ Archive</h3>';
+  const groups={};
+  archived.forEach(o=>{const d=orderDate(o);const key=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});(groups[key]=groups[key]||[]).push(o);});
+  Object.keys(groups).forEach(month=>{
+    h+='<h4 style="margin:14px 0 8px">'+month+'</h4>';
+    h+=groups[month].map(o=>{const d=orderDate(o);return `<div class="hist"><div class="grow"><b>${o.num}</b> · ${o.name} · ${o.phone}<br><span class="small">${d.toLocaleDateString('en-US',{weekday:'long'})} · ${d.toLocaleDateString()}<br>${o.items.map(i=>i.qty+" x "+i.name).join(", ")}<br>Total: ${money(o.total)} · Completed</span></div></div>`;}).join('');
+  });
+ }
+ el.innerHTML=h;
+};
+</script>
+<script>
+ 
+function isCEO(){return currentAccount&&currentAccount.role==='ceo';}
+deleteFakeOrder=async function(id){
+ if(!isCEO()){alert('Only the CEO can delete in orders.');return;}
+ const o=orders.find(x=>x.id===id);
+ if(o&&o.paid){alert('Paid order cannot be removed.');return;}
+ if(!confirm('Remove this fake/test order?'))return;
+ orders=orders.filter(x=>x.id!==id);
+ renderOrders();
+ try{if(db)await db.collection('orders').doc(id).delete();}catch(e){}
+};
+async function clearTestOrders(){
+ if(!isCEO())return;
+ if(!confirm('Remove all test entries from orders?'))return;
+ const tests=orders.filter(o=>!o.paid);
+ orders=orders.filter(o=>o.paid);
+ renderOrders();
+ for(const o of tests){try{if(db)await db.collection('orders').doc(o.id).delete();}catch(e){}}
+}
+function openArchivePage(){
+ const archived=orders.filter(o=>o.archived);
+ let h='';
+ if(!archived.length)h='<p>No archived orders yet.</p>';
+ else{
+  const groups={};
+  archived.forEach(o=>{const d=orderDate(o);const key=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});(groups[key]=groups[key]||[]).push(o);});
+  Object.keys(groups).forEach(month=>{
+    h+='<h3 style="margin:16px 0 8px">'+month+'</h3>';
+    h+=groups[month].map(o=>{const d=orderDate(o);return `<p><b>${o.num}</b> · ${o.name} · ${o.phone}<br>${d.toLocaleDateString('en-US',{weekday:'long'})} · ${d.toLocaleDateString()}<br>${o.items.map(i=>i.qty+" x "+i.name).join(", ")}<br>Total: ${money(o.total)} · ${o.paid?'✅ Paid':'Completed'}</p>`;}).join('');
+  });
+ }
+ accountSubPage('Archive',h);
+}
+const _renderOrders112=renderOrders;
+renderOrders=function(){
+ _renderOrders112();
+ const el=document.getElementById('ordersList');if(!el)return;
+ // Remove inline archive section, replace with link
+ const arch=el.querySelector('h3');
+ el.insertAdjacentHTML('afterbegin','<p style="margin:0 0 14px"><a href="#" onclick="openArchivePage();return false" style="color:#1a7f37;font-weight:800;font-size:17px">🗂️ Archive</a>'+(isCEO()?' &nbsp; <a href="#" onclick="clearTestOrders();return false" style="color:#c0392b;font-weight:800">Remove test entries</a>':'')+'</p>');
+ // Manager cannot delete: hide Remove fake for non-CEO
+ if(!isCEO())el.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Remove fake'))b.style.display='none';});
+};
+</script>
+<script>
+ 
+// Remove all Remove test entries buttons
+const _obs=new MutationObserver(()=>{
+ document.querySelectorAll('button,a').forEach(el=>{
+   if(el.textContent.trim().includes('Remove test entries'))el.remove();
+ });
+});
+_obs.observe(document.body,{childList:true,subtree:true});
+</script>
+<script>
+ 
+const _renderContacts=renderContacts;
+renderContacts=function(){
+ _renderContacts();
+ if(contacts.address){
+   const a=document.getElementById('heroAddress');
+   if(a)a.innerHTML=contacts.address.replace(/, ([^,]+, [A-Z]{2} \d{5})$/,'<br>$1');
+ }
+ if(contacts.hours){
+   const h=document.getElementById('heroHours');
+   if(h)h.textContent=contacts.hours;
+ }
+ if(contacts.phone){
+   const nums=contacts.phone.split(/[;\/]/).map(s=>s.trim()).filter(Boolean);
+   const box=document.getElementById('heroPhones');
+   if(box&&nums.length)box.innerHTML=nums.map(n=>'<a href="tel:+1'+n.replace(/[^0-9]/g,'')+'">'+n+'</a>').join('');
+ }
+};
+renderContacts();
+</script>
+<script>
+ 
+const _saveContacts=saveContacts;
+saveContacts=function(){
+ contacts={address:document.getElementById('cAddress').value.trim(),
+ address2:document.getElementById('cAddress2').value.trim(),
+ phone:document.getElementById('cPhone').value.trim(),
+ hours:document.getElementById('cHours').value.trim(),
+ email:document.getElementById('cEmail').value.trim()};
+ localStorage.setItem('mm_contacts',JSON.stringify(contacts));
+ if(db)db.collection('settings').doc('contacts').set(contacts);
+ renderContacts();alert('✅ Contacts saved!');
+};
+const _renderContacts2=renderContacts;
+renderContacts=function(){
+ _renderContacts2();
+ const a2=document.getElementById('cAddress2');
+ if(a2)a2.value=contacts.address2||'Miami, FL 33162';
+ const hero=document.getElementById('heroAddress');
+ if(hero){
+   const line1=contacts.address||'170 NE 167th St';
+   const line2=contacts.address2||'Miami, FL 33162';
+   hero.innerHTML=line1+'<br>'+line2;
+ }
+};
+renderContacts();
+</script>
+<script>
+ 
+saveContacts=function(){
+ contacts={address:document.getElementById('cAddress').value.trim(),
+ city:document.getElementById('cCity').value.trim(),
+ state:document.getElementById('cState').value.trim(),
+ zip:document.getElementById('cZip').value.trim(),
+ phone:document.getElementById('cPhone').value.trim(),
+ hours:document.getElementById('cHours').value.trim(),
+ email:document.getElementById('cEmail').value.trim()};
+ contacts.address2=[contacts.city,contacts.state].filter(Boolean).join(', ')+(contacts.zip?' '+contacts.zip:'');
+ localStorage.setItem('mm_contacts',JSON.stringify(contacts));
+ if(db)db.collection('settings').doc('contacts').set(contacts);
+ renderContacts();alert('✅ Contacts saved!');
+};
+const _renderContacts3=renderContacts;
+renderContacts=function(){
+ _renderContacts3();
+ const city=document.getElementById('cCity'),state=document.getElementById('cState'),zip=document.getElementById('cZip');
+ if(city)city.value=contacts.city||'Miami';
+ if(state)state.value=contacts.state||'FL';
+ if(zip)zip.value=contacts.zip||'33162';
+ const hero=document.getElementById('heroAddress');
+ if(hero){
+   const line1=contacts.address||'170 NE 167th St';
+   const line2=((contacts.city||'Miami')+', '+(contacts.state||'FL')+' '+(contacts.zip||'33162')).trim();
+   hero.innerHTML=line1+'<br>'+line2;
+ }
+};
+renderContacts();
+</script>
+<script>
+ 
+async function securityAlert(email,role,count){
+ let loc='Location not shared by device';
+ try{
+  const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:4000}));
+  loc='https://maps.google.com/?q='+pos.coords.latitude+','+pos.coords.longitude;
+ }catch(e){}
+ const subject=encodeURIComponent('⚠️ Meli-Melo security alert — someone is trying to use your account');
+ const body=encodeURIComponent('Warning: someone tried to enter your '+role+' account on Meli-Melo Food Plus '+count+' times with an incorrect password.\nEmail: '+email+'\nTime: '+new Date().toLocaleString()+'\nLocation: '+loc+'\nIf this was not you, change your password immediately.');
+ window.open('mailto:'+email+'?subject='+subject+'&body='+body,'_blank');
+ try{await firebase.auth().sendPasswordResetEmail(email);}catch(e){}
+}
+const _accountLogin=accountLogin;
+accountLogin=async function(){
+ const id=document.getElementById('accUsername').value.trim().toLowerCase();
+ let email=id;
+ if(id==='ceo'||id==='tiblan')email=CEO_EMAIL;
+ if(id==='manager')email=MANAGER_EMAIL;
+ const before=firebase.auth().currentUser;
+ await _accountLogin();
+ const after=firebase.auth().currentUser;
+ if(email.includes('@')&&(!after||after.email!==email)){
+   let role='employee';
+   if(email===CEO_EMAIL)role='ceo';
+   else if(email===MANAGER_EMAIL)role='manager';
+   else{try{const d=await db.collection('accounts').doc(email).get();if(d.exists)role=d.data().role||'employee';}catch(e){}}
+   const key='mm_fail_'+email;
+   const count=(parseInt(localStorage.getItem(key)||'0')+1);
+   localStorage.setItem(key,count);
+   const limit=(role==='ceo'||role==='manager')?2:3;
+   if(count>=limit){localStorage.setItem(key,'0');securityAlert(email,role,count);}
+ }else if(email.includes('@'))localStorage.removeItem('mm_fail_'+email);
+};
 </script>
 </body>
 </html>
